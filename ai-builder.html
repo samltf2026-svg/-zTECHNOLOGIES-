@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090d">
+    <meta name="description" content="Choose an app or website and shape a starter preview with the ⓩTECHNOLOGIES idea builder.">
+    <title>AI builder — ⓩTECHNOLOGIES</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+    <script src="builder.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="zcode.html">ⓩcode</a>
+        <a href="ai-builder.html" aria-current="page">AI builder</a>
+        <a href="index.html#services">What we build</a>
+      </nav>
+      <a class="header-cta" href="zcode.html">Write code <span aria-hidden="true">↗</span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </header>
+    <main class="builder-page">
+      <div class="builder-intro">
+        <div class="eyebrow"><span class="status-dot"></span> FROM DESCRIPTION TO STARTER</div>
+        <h1>What are you<br><span>making?</span></h1>
+        <p>Choose an app or website, describe your idea, and make a starter preview that you can refine in ⓩcode.</p>
+      </div>
+      <section class="idea-workbench" aria-label="AI idea builder demo">
+        <div class="idea-form">
+          <label for="project-type">What are you building?</label>
+          <select id="project-type">
+            <option value="app">An app</option>
+            <option value="website">A website</option>
+          </select>
+          <label for="idea-input">Describe your idea</label>
+          <textarea id="idea-input" rows="7" placeholder="A simple habit tracker that helps me stay consistent…"></textarea>
+          <div class="prompt-hint"><span>↳</span> A short description is enough to get started.</div>
+          <button class="button button-primary generate-button" id="build-idea-button" type="button">Make a starter preview <span aria-hidden="true">✳</span></button>
+          <p class="demo-disclaimer">Prototype only: this page uses local templates, not an AI service. It sends nothing to a server and is free to try.</p>
+        </div>
+        <div class="preview-panel">
+          <div class="preview-toolbar">
+            <span><i class="preview-dot"></i> PREVIEW</span>
+            <button class="export-button" id="export-button" type="button">↓ Export HTML</button>
+          </div>
+          <iframe id="app-preview" title="Idea builder preview" sandbox="allow-scripts" srcdoc="<!doctype html><html lang='en'><body style='margin:0;background:#f4f3ef;color:#242820;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><div style='text-align:center;padding:24px'><div style='font-size:36px'>✳</div><h2 style='margin:12px 0 6px'>Your idea starts here</h2><p style='margin:0;color:#73776d'>Choose app or website and describe what you want to make.</p></div></body></html>"></iframe>
+          <div class="preview-footer"><span>Local preview</span><span>HTML <i>•</i> ready</span></div>
+        </div>
+      </section>
+      <section class="brand-destination" aria-label="Branding for exports">
+        <label for="brand-url">ⓩTECHNOLOGIES link in exported projects</label>
+        <input id="brand-url" type="url" value="https://samltf2026-svg.github.io/-zTECHNOLOGIES-/" required>
+        <span>Exports include a corner link and “Powered by ⓩTECHNOLOGIES” credit.</span>
+      </section>
+      <p class="demo-disclaimer builder-disclaimer">For direct code editing, open <a href="zcode.html">ⓩcode ↗</a>. Exports are local HTML files, not a hosted app or website.</p>
+    </main>
+    <footer class="site-footer">
+      <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>
+      <span>© <span class="current-year"></span> ⓩTECHNOLOGIES</span>
+      <a href="index.html">Home ↑</a>
+    </footer>
+  </body>
+</html>

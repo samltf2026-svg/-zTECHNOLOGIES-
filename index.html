@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#08090d">
-    <meta name="description" content="ⓩTECHNOLOGIES builds software and apps. Bring an idea to life with ⓩcode.">
+    <meta name="description" content="ⓩTECHNOLOGIES builds software and apps. Explore ⓩcode and the AI builder.">
     <title>ⓩTECHNOLOGIES — Ideas into software</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
@@ -12,13 +12,13 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="#" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="circled-z-logo.svg" alt=""><span>TECHNOLOGIES</span></a>
+      <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="#studio">ⓩcode</a>
+        <a href="zcode.html">ⓩcode</a>
+        <a href="ai-builder.html">AI builder</a>
         <a href="#services">What we build</a>
-        <a href="#about">About</a>
       </nav>
-      <a class="header-cta" href="#studio">Build with us <span aria-hidden="true">↗</span></a>
+      <a class="header-cta" href="ai-builder.html">Start building <span aria-hidden="true">↗</span></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
     </header>
 
@@ -29,7 +29,7 @@
           <h1>Your idea.<br>Our <span>technology.</span></h1>
           <p>We turn ambitious ideas into useful software and apps. Build with our team, or bring your own ideas to life with ⓩcode.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#studio">Try ⓩcode <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary" href="ai-builder.html">Start with an idea <span aria-hidden="true">↗</span></a>
             <a class="text-link" href="#services">Explore what we build <span aria-hidden="true">↓</span></a>
           </div>
           <div class="hero-note"><span class="note-icon">✳</span> Human creativity. Thoughtful engineering. AI when it helps.</div>
@@ -49,57 +49,30 @@
         <span>PRODUCT DESIGN</span><i>✳</i><span>WEB APPS</span><i>✳</i><span>MOBILE APPS</span><i>✳</i><span>AI & AUTOMATION</span><i>✳</i><span>PRODUCT DESIGN</span>
       </section>
 
-      <section class="studio-section" id="studio">
+      <section class="studio-section" id="tools">
         <div class="section-heading">
           <div>
-            <div class="eyebrow"><span class="status-dot"></span> MEET YOUR NEW WORKBENCH</div>
-            <h2>Make something<br><span>with ⓩcode.</span></h2>
+            <div class="eyebrow"><span class="status-dot"></span> TWO WAYS TO GET STARTED</div>
+            <h2>Choose your<br><span>workbench.</span></h2>
           </div>
-          <p>Start with a description or jump straight into the code. Your first idea is only a few clicks away.</p>
+          <p>Write the code yourself in ⓩcode, or describe what you want to make in the AI builder.</p>
         </div>
-
-        <div class="workbench" aria-label="ⓩcode app builder demo">
-          <div class="workbench-topbar">
-            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <span class="workbench-title">ⓩcode <b>/</b> untitled-project</span>
-            <span class="prototype-tag"><span></span> LOCAL DEMO</span>
-          </div>
-          <div class="workbench-body">
-            <div class="builder-panel">
-              <div class="mode-tabs" role="tablist" aria-label="Choose a build mode">
-                <button class="mode-tab is-active" id="ai-tab" type="button" role="tab" aria-selected="true" aria-controls="ai-panel">✳ Describe it</button>
-                <button class="mode-tab" id="code-tab" type="button" role="tab" aria-selected="false" aria-controls="code-panel">⌘ Write code</button>
-              </div>
-              <div class="mode-panel" id="ai-panel" role="tabpanel" aria-labelledby="ai-tab">
-                <label for="prompt-input">What do you want to make?</label>
-                <textarea id="prompt-input" rows="5" placeholder="A simple habit tracker with a daily streak…"></textarea>
-                <div class="prompt-hint"><span>↳</span> Describe a simple app idea to see a local demo.</div>
-                <button class="button button-primary generate-button" id="generate-button" type="button">Generate preview <span aria-hidden="true">✳</span></button>
-                <p class="demo-disclaimer">Demo only: prompts are handled in your browser. No AI service is connected yet.</p>
-              </div>
-              <div class="mode-panel" id="code-panel" role="tabpanel" aria-labelledby="code-tab" hidden>
-                <label for="code-input">Edit your app's HTML</label>
-                <textarea id="code-input" class="code-input" spellcheck="false" aria-label="HTML code editor"></textarea>
-                <div class="prompt-hint"><span>↳</span> Your code runs in a sandboxed preview.</div>
-                <button class="button button-primary generate-button" id="run-button" type="button">Run preview <span aria-hidden="true">▶</span></button>
-              </div>
-            </div>
-            <div class="preview-panel">
-              <div class="preview-toolbar">
-                <span><i class="preview-dot"></i> LIVE PREVIEW</span>
-                <button class="export-button" id="export-button" type="button" title="Download the current preview as an HTML file">↓ Export</button>
-              </div>
-              <iframe id="app-preview" title="App preview" sandbox="allow-scripts" srcdoc="<!doctype html><html><body style='margin:0;background:#f4f3ef;color:#242820;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><div style='text-align:center;padding:24px'><div style='font-size:36px'>✳</div><h2 style='margin:12px 0 6px'>Your idea starts here</h2><p style='margin:0;color:#73776d'>Describe an app or write some code.</p></div></body></html>"></iframe>
-              <div class="preview-footer"><span>ⓩcode sandbox</span><span>HTML preview <i>•</i> ready</span></div>
-            </div>
-          </div>
+        <div class="tool-cards">
+          <a class="tool-card" href="zcode.html">
+            <span class="service-number">01 / CODE EDITOR</span>
+            <span class="tool-symbol" aria-hidden="true">⌘</span>
+            <h3>ⓩcode</h3>
+            <p>Edit HTML, run it in a sandboxed preview, and export your project.</p>
+            <span class="tool-link">Open ⓩcode ↗</span>
+          </a>
+          <a class="tool-card" href="ai-builder.html">
+            <span class="service-number">02 / IDEA BUILDER</span>
+            <span class="tool-symbol" aria-hidden="true">✳</span>
+            <h3>AI builder</h3>
+            <p>Choose an app or website, describe your idea, and make a starter preview.</p>
+            <span class="tool-link">Build from an idea ↗</span>
+          </a>
         </div>
-        <div class="brand-destination">
-          <label for="brand-url">ⓩTECHNOLOGIES link on created apps</label>
-          <input id="brand-url" type="url" value="https://samltf2026-svg.github.io/-zTECHNOLOGIES-/" placeholder="https://your-company.com">
-          <span>Set this to your public website URL before sharing or exporting. The corner link and “Powered by ⓩTECHNOLOGIES” credit use this address.</span>
-        </div>
-        <div class="studio-footnote"><span>✳</span> A small first step. Got a bigger idea? <a href="#services">Explore what we can build together ↗</a></div>
       </section>
 
       <section class="services-section" id="services">
@@ -132,12 +105,12 @@
 
       <section class="closing-cta">
         <div><div class="eyebrow"><span class="status-dot"></span> HAVE A GOOD ONE?</div><h2>Let's make it <span>happen.</span></h2></div>
-        <a class="button button-dark" href="#studio">Try ⓩcode <span aria-hidden="true">↗</span></a>
+        <a class="button button-dark" href="ai-builder.html">Start building <span aria-hidden="true">↗</span></a>
       </section>
     </main>
 
     <footer class="site-footer">
-      <a class="brand" href="#" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="circled-z-logo.svg" alt=""><span>TECHNOLOGIES</span></a>
+      <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>
       <span>Ideas into software. © <span id="current-year"></span> ⓩTECHNOLOGIES</span>
       <a href="#about">Back to top ↑</a>
     </footer>
