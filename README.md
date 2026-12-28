@@ -1,6 +1,6 @@
 # ⓩTECHNOLOGIES
 
-A responsive company website with separate ⓩcode and AI-builder pages, built with plain HTML, CSS, and JavaScript.
+A responsive company website with separate ⓩcode, AI-builder, and Games pages, built with plain HTML, CSS, and JavaScript.
 
 ## Live website
 
@@ -16,4 +16,6 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-ⓩcode is a browser-based HTML editor with a sandboxed preview and local HTML export. The AI builder lets visitors choose an app or website and produces a local starter template; it does not call an AI service. Both builders add a corner ⓩTECHNOLOGIES link and “Powered by ⓩTECHNOLOGIES” credit to exported previews. Exports are files, not hosted apps or websites.
+ⓩcode edits HTML, CSS, JavaScript, and Python. HTML, CSS, and JavaScript run in a sandboxed preview; Python downloads as a `.py` file and needs a local Python runtime. The AI builder chooses app or website and creates a local template; it is not connected to an AI service. It can read a public page only when that page allows browser CORS access. Text stays in the browser. The Games page includes a small playable demo and links to the builders; it is not a public game-upload community.
+
+The Publish buttons download ready-to-host files. This static site cannot deploy user files itself; public hosting requires uploading them to a hosting service such as GitHub Pages. Exports include a corner ⓩTECHNOLOGIES link and “Powered by ⓩTECHNOLOGIES” credit.

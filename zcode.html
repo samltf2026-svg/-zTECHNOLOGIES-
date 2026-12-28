@@ -17,6 +17,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a href="zcode.html" aria-current="page">ⓩcode</a>
         <a href="ai-builder.html">AI builder</a>
+        <a href="games.html">Games</a>
         <a href="index.html#services">What we build</a>
       </nav>
       <a class="header-cta" href="ai-builder.html">Try idea builder <span aria-hidden="true">↗</span></a>
@@ -37,10 +38,21 @@
         </div>
         <div class="workbench-body">
           <div class="builder-panel">
-            <label for="code-input">Edit your HTML</label>
+            <label for="language-select">Choose a language</label>
+            <select id="language-select">
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+            </select>
+            <label id="code-label" for="code-input">Edit your HTML</label>
             <textarea id="code-input" class="code-input" spellcheck="false" aria-label="HTML code editor"></textarea>
             <div class="prompt-hint"><span>↳</span> Preview runs in an isolated iframe.</div>
-            <button class="button button-primary generate-button" id="run-button" type="button">Run preview <span aria-hidden="true">▶</span></button>
+            <div class="builder-actions">
+              <button class="button button-primary generate-button" id="run-button" type="button">Run preview <span aria-hidden="true">▶</span></button>
+              <button class="button button-secondary" id="publish-button" type="button">Publish</button>
+            </div>
+            <p class="publish-status" id="publish-status" aria-live="polite"></p>
           </div>
           <div class="preview-panel">
             <div class="preview-toolbar">
@@ -57,7 +69,7 @@
         <input id="brand-url" type="url" value="https://samltf2026-svg.github.io/-zTECHNOLOGIES-/" required>
         <span>Exports include a corner link and “Powered by ⓩTECHNOLOGIES” credit.</span>
       </section>
-      <p class="demo-disclaimer builder-disclaimer">Free browser demo: your code stays in this page until you export it. It is not automatically deployed online.</p>
+      <p class="demo-disclaimer builder-disclaimer">HTML, CSS, and JavaScript run in the sandbox. Python can be edited and downloaded as a .py file; running it needs Python outside this static site. Publishing downloads a ready-to-host file; the site cannot upload to the internet directly. <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener noreferrer">Free hosting with GitHub Pages ↗</a></p>
     </main>
     <footer class="site-footer">
       <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>

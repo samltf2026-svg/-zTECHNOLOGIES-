@@ -17,6 +17,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <a href="zcode.html">ⓩcode</a>
         <a href="ai-builder.html" aria-current="page">AI builder</a>
+        <a href="games.html">Games</a>
         <a href="index.html#services">What we build</a>
       </nav>
       <a class="header-cta" href="zcode.html">Write code <span aria-hidden="true">↗</span></a>
@@ -36,10 +37,19 @@
             <option value="website">A website</option>
           </select>
           <label for="idea-input">Describe your idea</label>
-          <textarea id="idea-input" rows="7" placeholder="A simple habit tracker that helps me stay consistent…"></textarea>
+          <textarea id="idea-input" rows="7" maxlength="1200" placeholder="A simple habit tracker that helps me stay consistent…"></textarea>
+          <label for="reference-url">Optional: read a public web page</label>
+          <input id="reference-url" type="url" placeholder="https://example.com">
+          <button class="button button-secondary read-link-button" id="read-link-button" type="button">Read link</button>
+          <p class="link-read-status" id="link-read-status" aria-live="polite">Only pages that allow browser access can be read. Page text stays in this browser.</p>
+          <div class="reference-excerpt" id="reference-excerpt" hidden></div>
           <div class="prompt-hint"><span>↳</span> A short description is enough to get started.</div>
-          <button class="button button-primary generate-button" id="build-idea-button" type="button">Make a starter preview <span aria-hidden="true">✳</span></button>
-          <p class="demo-disclaimer">Prototype only: this page uses local templates, not an AI service. It sends nothing to a server and is free to try.</p>
+          <div class="builder-actions">
+            <button class="button button-primary generate-button" id="build-idea-button" type="button">Make a starter preview <span aria-hidden="true">✳</span></button>
+            <button class="button button-secondary" id="publish-button" type="button">Publish</button>
+          </div>
+          <p class="publish-status" id="publish-status" aria-live="polite"></p>
+          <p class="demo-disclaimer">This free prototype uses local templates, not an AI service. It can use readable page text as context, but does not send anything to a model.</p>
         </div>
         <div class="preview-panel">
           <div class="preview-toolbar">
@@ -55,7 +65,7 @@
         <input id="brand-url" type="url" value="https://samltf2026-svg.github.io/-zTECHNOLOGIES-/" required>
         <span>Exports include a corner link and “Powered by ⓩTECHNOLOGIES” credit.</span>
       </section>
-      <p class="demo-disclaimer builder-disclaimer">For direct code editing, open <a href="zcode.html">ⓩcode ↗</a>. Exports are local HTML files, not a hosted app or website.</p>
+      <p class="demo-disclaimer builder-disclaimer">For direct code editing, open <a href="zcode.html">ⓩcode ↗</a>. Try making a game on the <a href="games.html">Games page ↗</a>. Publish prepares an HTML file; it does not deploy it online. <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener noreferrer">Free hosting with GitHub Pages ↗</a></p>
     </main>
     <footer class="site-footer">
       <a class="brand" href="index.html" aria-label="ⓩTECHNOLOGIES home"><img class="brand-mark" src="brand-logo.svg" alt=""></a>
