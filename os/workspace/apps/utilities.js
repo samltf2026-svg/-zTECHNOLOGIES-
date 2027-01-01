@@ -1,0 +1,10 @@
+'use strict';
+const input=$('share-text'),status=$('share-status');
+addEventListener('pageshow',()=>{input.value='';status.textContent=''});
+function getText(){if(!input.value.trim()){status.textContent='Enter some text or a link first.';input.focus();return null}return input.value}
+function selectText(){input.focus();input.setSelectionRange(0,input.value.length)}
+$('copy').onclick=async()=>{const text=getText();if(text===null)return;try{await navigator.clipboard.writeText(text);status.textContent='Copied.'}catch{selectText();status.textContent='Text selected. Use your device’s Copy command.'}};
+if(typeof navigator.share==='function'){$('share').hidden=false;$('share').onclick=async()=>{const text=getText();if(text===null)return;try{await navigator.share({text});status.textContent='Share menu closed.'}catch(error){status.textContent=error.name==='AbortError'?'Sharing cancelled.':'Sharing unavailable. Try Copy text.'}}}
+$('save-text').onclick=()=>{const text=getText();if(text===null)return;const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='ⓩTECHNOLOGIES-note.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30_000);status.textContent='Text file ready to save.'};
+function device(){const container=$('device');container.replaceChildren();const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const data=[['Connection',navigator.onLine?'Connected':'Offline'],['Window',`${document.documentElement.clientWidth} × ${window.innerHeight} CSS pixels`],['Touch input',navigator.maxTouchPoints>0?'Available':'Not reported'],['Display mode',standalone?'Installed web app':'Browser tab'],['Device share menu',typeof navigator.share==='function'?'Available':'Not available']];for(const [label,value] of data){const card=el('div',undefined,'card');card.append(el('dt',label),el('dd',value));container.append(card)}}
+for(const event of ['resize','online','offline'])addEventListener(event,device);device();

@@ -1,7 +1,7 @@
 const PREFIX = 'ztech-workspace-';
-const CACHE = PREFIX + '2';
+const CACHE = PREFIX + '3';
 const SCOPE = self.registration.scope;
-const assets = ['./', './manifest.webmanifest', './app.js', './style.css', './icon-180.png', './icon-192.png', './icon-512.png'].map(path=>new URL(path,SCOPE).href);
+const assets = ['./', './manifest.webmanifest', './app.js', './style.css', './icon-180.png', './icon-192.png', './icon-512.png', './apps/tools.css', './apps/common.js', './apps/browser.html', './apps/browser.js', './apps/gallery.html', './apps/gallery.js', './apps/utilities.html', './apps/utilities.js'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{
   await (await caches.open(CACHE)).addAll(assets.map(url=>new Request(url,{cache:'reload'})));
   await self.skipWaiting();
