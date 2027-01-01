@@ -1,5 +1,5 @@
 const PREFIX = 'ztech-workspace-';
-const CACHE = PREFIX + '1';
+const CACHE = PREFIX + '2';
 const SCOPE = self.registration.scope;
 const assets = ['./', './manifest.webmanifest', './app.js', './style.css', './icon-180.png', './icon-192.png', './icon-512.png'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{

@@ -27,12 +27,12 @@ for inp,dst,proto in [('res-apk.apk','unsigned.apk',False),('res-proto.apk','bas
     z.writestr('manifest/'+name if proto and name=='AndroidManifest.xml' else name, src.read(name))
   z.write(out/'dex/classes.dex','dex/classes.dex' if proto else 'classes.dex')
 PY
-java -jar "$bundletool" build-bundle --modules="$out/base.zip" --output="$out/technologies-os-0.6-android.aab"
-java -jar "$bundletool" validate --bundle="$out/technologies-os-0.6-android.aab"
+java -jar "$bundletool" build-bundle --modules="$out/base.zip" --output="$out/technologies-os-0.7-android.aab"
+java -jar "$bundletool" validate --bundle="$out/technologies-os-0.7-android.aab"
 "$bt/zipalign" -f 4 "$out/unsigned.apk" "$out/aligned.apk"
 if [[ -n ${ANDROID_PREVIEW_KEYSTORE:-} ]]; then
   : "${ANDROID_PREVIEW_KEY_ALIAS:?Set preview key alias}"
-  "$bt/apksigner" sign --ks "$ANDROID_PREVIEW_KEYSTORE" --ks-key-alias "$ANDROID_PREVIEW_KEY_ALIAS" --ks-pass env:ANDROID_PREVIEW_KEY_PASSWORD --out "$out/technologies-os-0.6-android.apk" "$out/aligned.apk"
-  "$bt/apksigner" verify --min-sdk-version 26 "$out/technologies-os-0.6-android.apk"
-  "$bt/aapt" dump badging "$out/technologies-os-0.6-android.apk" | grep -E '^(package|sdkVersion|targetSdkVersion|application-label):'
+  "$bt/apksigner" sign --ks "$ANDROID_PREVIEW_KEYSTORE" --ks-key-alias "$ANDROID_PREVIEW_KEY_ALIAS" --ks-pass env:ANDROID_PREVIEW_KEY_PASSWORD --out "$out/technologies-os-0.7-android.apk" "$out/aligned.apk"
+  "$bt/apksigner" verify --min-sdk-version 26 "$out/technologies-os-0.7-android.apk"
+  "$bt/aapt" dump badging "$out/technologies-os-0.7-android.apk" | grep -E '^(package|sdkVersion|targetSdkVersion|application-label):'
 fi
