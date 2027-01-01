@@ -17,6 +17,12 @@ const official=[
  ['Desktop and Store','Apps','PC-style desktop preview with its own built-in Store entries.','../../desktop/desktop.html'],
  ['OS downloads','Websites','OS versions, packages and install choices from the company website.','../../../company/os/']
 ];
+const pcStore=[
+ ['Roblox Studio','Create games','Roblox Corporation','Build and publish 3D games on Roblox from a Windows or Mac PC. Free official download: open Roblox\u2019s setup page, download Studio there, install it on your PC, then sign in with your Roblox account.','https://create.roblox.com/docs/studio/setup','Get Roblox Studio free'],
+ ['Microsoft Store','PC apps','Microsoft','Browse and download Windows apps from Microsoft\u2019s official store. Free listings there are free; paid apps and in-app purchases are priced on their Microsoft listing.','https://apps.microsoft.com/','Open Microsoft Store'],
+ ['Steam','PC games','Valve','Install the free Steam client from Valve\u2019s official site to browse and play PC games. Some games are free and some are paid\u2014the price shown on Steam applies.','https://store.steampowered.com/about/','Open Steam'],
+ ['Visual Studio Code','Code','Microsoft','Free code editor for Windows, Mac and Linux from the official download page\u2014a PC companion to ⓩcode Studio in this workspace.','https://code.visualstudio.com/download','Get VS Code free']
+];
 const alternatives=[
  ['Free notes and lists','Notes, Tasks and Planner keep writing, to-dos and dates on this device. Free, with no account.','../'],
  ['Free money tracker','Budget tracks monthly money in and out with totals and CSV export. Free here; Budget is not a bank account.','budget.html'],
@@ -32,11 +38,15 @@ function sourceLabel(record){return Array.isArray(record.sources)&&record.source
 function previewRecord(record){const index=record.files.find(f=>/(^|\/)index\.html?$/i.test(f.name));if(!index){status.textContent='This listing has no index.html to preview. Open Publish to download its bundle.';return}const urls=new Map(),objects=[];for(const f of record.files){const blob=new Blob([f.text],{type:mimeFor(f.name)});const url=URL.createObjectURL(blob);urls.set(f.name,url);objects.push(url)}let html=index.text;const names=[...urls.keys()].sort((a,b)=>b.length-a.length);for(const name of names){const url=urls.get(name);for(const prefix of ['','./']){html=html.split('"'+prefix+name+'"').join('"'+url+'"').split("'"+prefix+name+"'").join("'"+url+"'")}}const pageUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));objects.push(pageUrl);const win=window.open(pageUrl,'_blank');if(!win){status.textContent='Preview was blocked. Allow pop-ups for this site, or open Publish to download the bundle.'}else status.textContent='Previewing "'+record.title+'" in a new tab.';setTimeout(()=>objects.forEach(u=>URL.revokeObjectURL(u)),5*60*1000)}
 function listingCard(tag,title,desc,actions){const card=el('article',undefined,'card store-card'),row=el('div',undefined,'row');row.append(...actions);card.append(el('span',tag,'tag'),el('h3',title),el('p',desc),row);return card}
 function openLink(title,href){const a=link('Open '+title,href,'action primary');return a}
+function externalLink(label,href){const a=link(label,href,'action primary');a.target='_blank';a.rel='noopener noreferrer';return a}
 function matches(query,text){return !query||text.toLowerCase().includes(query)}
 function render(){const query=$('store-search').value.trim().toLowerCase();
  const officialList=$('official-list');officialList.replaceChildren();let shownOfficial=0;
  for(const [title,cat,desc,href] of official){if(!matches(query,[title,cat,desc].join(' ')))continue;shownOfficial++;officialList.append(listingCard(cat+' · Official · Free',title,desc,[openLink(title,href)]))}
  if(!shownOfficial)officialList.append(el('p','No official listings match that search.'));
+ const pcList=$('pc-list');pcList.replaceChildren();let shownPc=0;
+ for(const [title,cat,maker,desc,href,cta] of pcStore){if(!matches(query,[title,cat,maker,desc].join(' ')))continue;shownPc++;pcList.append(listingCard(cat+' \u00b7 PC \u00b7 Official download',title,desc+' By '+maker+'.',[externalLink(cta,href)]))}
+ if(!shownPc)pcList.append(el('p','No PC listings match that search.'));
  const altList=$('alternatives-list');altList.replaceChildren();let shownAlt=0;
  for(const [title,desc,href] of alternatives){if(!matches(query,[title,desc].join(' ')))continue;shownAlt++;altList.append(listingCard('Free alternative',title,desc,[openLink(title,href)]))}
  if(!shownAlt)altList.append(el('p','No free alternatives match that search.'));
