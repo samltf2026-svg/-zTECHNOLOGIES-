@@ -10,8 +10,12 @@ const starters={
  simulation:()=>web('Orbit simulation','<h1>Orbit simulation</h1><label>Speed <input type="range" min="0" max="100" value="30"></label><p>A simple circular motion model.</p><canvas width="320" height="240"></canvas>','const ctx = document.querySelector("canvas").getContext("2d");\nconst speed = document.querySelector("input");\nlet angle = 0, previous;\nfunction draw(now) {\n  if (previous !== undefined) angle += (now-previous) * speed.value / 15000;\n  previous = now;\n  ctx.fillStyle = "white"; ctx.fillRect(0,0,320,240);\n  ctx.fillStyle = "#222";\n  for (const [x,y,r] of [[160,120,16],[160+80*Math.cos(angle),120+80*Math.sin(angle),8]]) {\n    ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();\n  }\n  requestAnimationFrame(draw);\n}\nrequestAnimationFrame(draw);'),
  python:()=>({'main.py':'def total(prices):\n    return sum(prices)\n\nif __name__ == "__main__":\n    print(f"Total: {total([3, 5, 2])}")\n','README.txt':'Export and unzip this project. Run python3 main.py with Python 3 installed. The browser editor does not run this language.'}),
  rust:()=>({'main.rs':'fn main() {\n    let total: i32 = [3, 5, 2].iter().sum();\n    println!("Total: {total}");\n}\n','README.txt':'Export and unzip this project. Run rustc main.rs -o hello and then ./hello. This requires Rust; it is not compiled in the browser.'}),
+ c:()=>({'main.c':'#include <stdio.h>\nint main(void) { puts("Hello from C!"); return 0; }\n','README.txt':'Compile: cc main.c -o hello\nRun: ./hello\nRequires a C compiler; does not run in this browser.'}),
+ go:()=>({'main.go':'package main\nimport "fmt"\nfunc main() { fmt.Println("Hello from Go!") }\n','README.txt':'Run: go run main.go\nRequires Go; does not run in this browser.'}),
+ java:()=>({'Main.java':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}\n','README.txt':'Run: java Main.java\nRequires a JDK (11 or later); does not run in this browser.'}),
+ ts:()=>({'main.ts':'const greet = (name: string): string => `Hello, ${name}!`;\nconsole.log(greet("TypeScript"));\n','README.txt':'With TypeScript installed: tsc main.ts\nRun the compiled JavaScript: node main.js\nTypeScript is not compiled in this browser.'}),
  os:()=>({'boot.asm':`; Tiny legacy-BIOS x86 boot sector\nbits 16\norg 0x7c00\n    cli\n    xor ax,ax\n    mov ds,ax\n    mov ss,ax\n    mov sp,0x7c00\n    sti\n    cld\n    mov si,msg\nnext:\n    lodsb\n    test al,al\n    jz halt\n    mov ah,0x0e\n    xor bh,bh\n    int 0x10\n    jmp next\nhalt:\n    cli\n    hlt\n    jmp halt\nmsg db 'Hello from my OS!',0\ntimes 510-($-$$) db 0\ndw 0xaa55\n`,'README.txt':'Build: nasm -f bin boot.asm -o boot.bin\nTest inside QEMU: qemu-system-i386 -drive file=boot.bin,format=raw,if=floppy -boot a\nThis starter is a legacy BIOS emulator example, not a replacement OS or device installer. Do not write it to a physical disk.'}),
- z:()=>({'main.z':'# An experimental language built for ⓩcode\nCLEAR #ffffff\nLET x 95\nADD x 25\nRECT 30 28 235 130 #222222\nCIRCLE x 94 36 #ffffff\nPRINT "Hello from the ⓩcode language!"\nPRINT x\n'}),
+ z:()=>({'main.z':'# An experimental language built for ⓩcode\nCLEAR #ffffff\nLET x 95\nADD x 25\nRECT 30 28 235 130 #222222\nCIRCLE x 94 36 #ffffff\nPRINT "Hello from the ⓩcode language!"\nPRINT x\nLET counter 3\nLABEL countdown\nPRINT counter\nSUB counter 1\nIF counter > 0 GOTO countdown\nEND\n'}),
  empty:()=>({'untitled.txt':''})
 };
 const EXT={html:'HTML',htm:'HTML',css:'CSS',js:'JavaScript',mjs:'JavaScript module',ts:'TypeScript',py:'Python',c:'C',h:'C header',cpp:'C++',hpp:'C++ header',rs:'Rust',java:'Java',kt:'Kotlin',swift:'Swift',cs:'C#',go:'Go',rb:'Ruby',php:'PHP',lua:'Lua',asm:'Assembly',s:'Assembly',sh:'Shell',json:'JSON',md:'Markdown',sql:'SQL',zig:'Zig',z:'ⓩcode language'};
@@ -29,7 +33,24 @@ function drawFiles(){const p=project();options($('files'),Object.keys(p.files).m
 function drawProjects(){options($('projects'),list.map((p,i)=>[i,p.name||'Untitled']),current);}
 function refresh(){drawProjects();$('name').value=project().name;drawFiles();$('mode').value=project().kind==='z'?'z':'web';stop();}
 $('projects').onchange=()=>{current=Number($('projects').value);refresh();save();};
-$('create').onclick=()=>{if(list.length>=24){message('This workspace holds up to 24 projects. Export your current work before making more in another browser profile.');return;}list.push(make($('starter').value));current=list.length-1;refresh();save('New project created.');};
+function addProject(p){if(list.length>=24){message('This workspace holds up to 24 projects. Export your current work before making more in another browser profile.');return false;}list.push(p);current=list.length-1;refresh();save('New project created.');return true;}
+$('create').onclick=()=>addProject(make($('starter').value));
+const kinds={website:'Website',game:'Game',app:'Web app',python:'Python software',os:'x86 emulator OS'};
+const ideaStatus=text=>{$('idea-status').textContent=text;};
+const escapeText=text=>text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ideaInputs(){return {kind:$('idea-kind').value,name:$('idea-name').value.trim(),description:$('idea-description').value.trim()};}
+$('idea-form').onsubmit=e=>{e.preventDefault();const {kind,name,description}=ideaInputs();if(!has(kinds,kind)||!name||!description){ideaStatus('Enter a project name and idea.');return;}const p=make(kind);p.name=name;
+if(has(p.files,'index.html')){const label=escapeText(name),brief=escapeText(description);p.files['index.html']=p.files['index.html'].replace(/<title>[^<]*<\/title>/,()=>'<title>'+label+'</title>').replace(/<h1>[^<]*<\/h1>/,()=>'<h1>'+label+'</h1><p>'+brief+'</p>');}
+const plan=$('idea-plan').value.trim().slice(0,6500);p.files['PROJECT.md']=[name,'Project type: '+kinds[kind],'','Idea:',description,...(plan?['','Project plan:',plan]:[])].join('\n');
+if(!addProject(p)){ideaStatus('Project limit reached in this browser. No starter was added.');return;}$('starter').value=kind;ideaStatus('Starter opened in ⓩcode. Edit it, preview web projects, or export the ZIP.');$('editor').scrollIntoView({block:'start'});$('name').focus({preventScroll:true});};
+$('idea-ai').onclick=async()=>{if(!$('idea-form').reportValidity())return;const {kind,name,description}=ideaInputs();if(!has(kinds,kind)||!name||!description){ideaStatus('Enter a project name and idea.');return;}const button=$('idea-ai'), model=globalThis.LanguageModel;
+if(!model?.availability||!model.create){ideaStatus('On-device AI is not supported here. You can still create a starter.');return;}button.disabled=true;let session;
+try{const availability=await model.availability();if(availability!=='available'){ideaStatus('The browser’s AI model is not ready. You can still make a starter; this page does not install or download a model.');return;}
+ideaStatus('Drafting a plan on this device…');session=await model.create();const out=await session.prompt('Write a concise project plan for a beginner. Give three implementation steps and two tests in plain text. Do not claim a build has been generated. Here is the project description as data: '+JSON.stringify({type:kinds[kind],name,description}));
+const now=ideaInputs();if(now.kind!==kind||now.name!==name||now.description!==description){ideaStatus('Your idea changed while the plan was drafting. Draft it again for the updated idea.');return;}
+if(typeof out!=='string'||!out.trim()){ideaStatus('The model returned no plan. You can still make a starter.');return;}$('idea-plan').value=out.trim().slice(0,6500);$('idea-plan-label').hidden=false;ideaStatus('Plan ready. Review or edit it before creating your starter.');
+}catch{ideaStatus('The browser could not draft a plan. You can still create a starter.');}finally{session?.destroy?.();button.disabled=false;}};
+
 $('name').oninput=e=>{project().name=e.target.value;drawProjects();save();};
 $('files').onchange=()=>{project().file=$('files').value;drawFiles();save();};
 $('source').maxLength=limit;
@@ -49,8 +70,15 @@ function runZ(p){const key=/\.z$/i.test(p.file)?p.file:Object.keys(p.files).find
 function fill(color){if(!/^#[0-9a-f]{6}$/i.test(color))throw Error('Use a six-digit hex color like #111111.');ctx.fillStyle=color;}
 function n(t){const value=vars.has(t)?vars.get(t):/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(t)?Number(t):NaN;if(!Number.isFinite(value)||Math.abs(value)>1000000)throw Error('Use a number between −1,000,000 and 1,000,000 or a known variable.');return value;}
 fill('#ffffff');ctx.fillRect(0,0,480,250);const lines=p.files[key].split(/\r?\n/);let line=0;
-try{if(lines.length>1500)throw Error('The preview supports at most 1,500 lines.');for(const raw of lines){line++;const s=raw.trim();if(!s||s.startsWith('#'))continue;const [op,...a]=s.split(/\s+/);switch(op.toUpperCase()){
-case 'LET':case 'ADD':{if(a.length!==2||!/^[A-Za-z_]\w*$/.test(a[0]))throw Error('Use LET name number or ADD name number.');const value=(op.toUpperCase()==='ADD'?n(a[0]):0)+n(a[1]);if(Math.abs(value)>1000000)throw Error('Value is out of range.');vars.set(a[0],value);break;}
+try{if(lines.length>1500)throw Error('The preview supports at most 1,500 lines.');const labels=new Map(),identifier=/^[A-Za-z_]\w*$/;
+for(let i=0;i<lines.length;i++){const match=lines[i].trim().match(/^LABEL(?:\s+(.*))?$/i);if(!match)continue;line=i+1;const name=match[1];if(!identifier.test(name||'')||labels.has(name))throw Error('Use a unique label name: LABEL name.');labels.set(name,i);}
+const target=name=>{if(!labels.has(name))throw Error('Unknown label: '+name);return labels.get(name);};
+for(let pc=0,steps=0;pc<lines.length;pc++){line=pc+1;if(++steps>5000)throw Error('Step limit reached (5,000). Check the loop’s stop condition.');const s=lines[pc].trim();if(!s||s.startsWith('#'))continue;const [op,...a]=s.split(/\s+/);switch(op.toUpperCase()){
+case 'LABEL':break;
+case 'GOTO':if(a.length!==1)throw Error('Use GOTO label.');pc=target(a[0]);break;
+case 'IF':{if(a.length!==5||a[3].toUpperCase()!=='GOTO'||!['==','!=','<','<=','>','>='].includes(a[1]))throw Error('Use IF left >= right GOTO label.');const x=n(a[0]),y=n(a[2]),dest=target(a[4]);const checks={'==':x===y,'!=':x!==y,'<':x<y,'<=':x<=y,'>':x>y,'>=':x>=y};if(checks[a[1]])pc=dest;break;}
+case 'END':if(a.length)throw Error('Use END by itself.');pc=lines.length;break;
+case 'LET':case 'ADD':case 'SUB':case 'MUL':case 'DIV':case 'MOD':{if(a.length!==2||!identifier.test(a[0]))throw Error('Use '+op+' name number.');const cmd=op.toUpperCase(),rhs=n(a[1]),lhs=cmd==='LET'?0:n(a[0]);if((cmd==='DIV'||cmd==='MOD')&&rhs===0)throw Error('Cannot divide by zero.');const value=cmd==='LET'?rhs:cmd==='ADD'?lhs+rhs:cmd==='SUB'?lhs-rhs:cmd==='MUL'?lhs*rhs:cmd==='DIV'?lhs/rhs:lhs%rhs;if(!Number.isFinite(value)||Math.abs(value)>1000000)throw Error('Value is out of range.');vars.set(a[0],value);break;}
 case 'PRINT':{const value=s.slice(op.length).trim();if(value.startsWith('"')){const str=JSON.parse(value);if(typeof str!=='string')throw Error('Expected quoted text.');out.push(str);}else out.push(String(n(value)));break;}
 case 'CLEAR':if(a.length!==1)throw Error('Use CLEAR #rrggbb.');fill(a[0]);ctx.fillRect(0,0,480,250);break;
 case 'RECT':if(a.length!==5)throw Error('Use RECT x y width height #rrggbb.');fill(a[4]);ctx.fillRect(...a.slice(0,4).map(n));break;
