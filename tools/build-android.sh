@@ -1,0 +1,38 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sdk=${ANDROID_HOME:-$HOME/android-sdk}
+bt=$sdk/build-tools/34.0.0
+jar=$sdk/platforms/android-35/android.jar
+bundletool=${BUNDLETOOL_JAR:?Set BUNDLETOOL_JAR to the Android bundletool JAR}
+a=tools/os06-android
+out=${1:-./build-os06}
+mkdir -p "$out/local/assets" "$out/classes" "$out/dex" "$out/base"
+cp os/workspace/{index.html,style.css,app.js,icon-180.png,icon-192.png,icon-512.png} "$out/local/assets/"
+"$bt/aapt2" compile --dir "$a/res" -o "$out/res.zip"
+javac --release 8 -classpath "$jar" -d "$out/classes" "$a/src/app/ztechnologies/os/MainActivity.java"
+"$bt/d8" --min-api 26 --lib "$jar" --output "$out/dex" $(find "$out/classes" -name '*.class')
+for format in apk proto; do
+  extra=(); if [[ $format == proto ]]; then extra+=(--proto-format); fi
+  "$bt/aapt2" link "${extra[@]}" --manifest "$a/AndroidManifest.xml" -I "$jar" -A "$out/local/assets" -o "$out/res-$format.apk" "$out/res.zip"
+done
+python3 - "$out" <<'PY'
+import sys,zipfile
+from pathlib import Path
+out=Path(sys.argv[1])
+for inp,dst,proto in [('res-apk.apk','unsigned.apk',False),('res-proto.apk','base.zip',True)]:
+ with zipfile.ZipFile(out/inp) as src,zipfile.ZipFile(out/dst,'w',compression=zipfile.ZIP_DEFLATED) as z:
+  for name in src.namelist():
+   if not name.endswith('/'):
+    z.writestr('manifest/'+name if proto and name=='AndroidManifest.xml' else name, src.read(name))
+  z.write(out/'dex/classes.dex','dex/classes.dex' if proto else 'classes.dex')
+PY
+java -jar "$bundletool" build-bundle --modules="$out/base.zip" --output="$out/technologies-os-0.6-android.aab"
+java -jar "$bundletool" validate --bundle="$out/technologies-os-0.6-android.aab"
+"$bt/zipalign" -f 4 "$out/unsigned.apk" "$out/aligned.apk"
+if [[ -n ${ANDROID_PREVIEW_KEYSTORE:-} ]]; then
+  : "${ANDROID_PREVIEW_KEY_ALIAS:?Set preview key alias}"
+  "$bt/apksigner" sign --ks "$ANDROID_PREVIEW_KEYSTORE" --ks-key-alias "$ANDROID_PREVIEW_KEY_ALIAS" --ks-pass env:ANDROID_PREVIEW_KEY_PASSWORD --out "$out/technologies-os-0.6-android.apk" "$out/aligned.apk"
+  "$bt/apksigner" verify --min-sdk-version 26 "$out/technologies-os-0.6-android.apk"
+  "$bt/aapt" dump badging "$out/technologies-os-0.6-android.apk" | grep -E '^(package|sdkVersion|targetSdkVersion|application-label):'
+fi
