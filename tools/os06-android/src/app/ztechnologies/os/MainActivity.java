@@ -54,24 +54,28 @@ public final class MainActivity extends Activity {
                     String takes = "/assets/";
                     if (path == null || !path.startsWith(takes)) return null;
                     String name = path.substring(takes.length());
+                    if (name.isEmpty() || name.startsWith("/") || name.contains("\\") || name.contains("/../") || name.endsWith("/..") || name.equals("..")) return null;
                     String mime;
-                    switch (name) {
-                        case "index.html": mime = "text/html"; break;
-                        case "style.css": mime = "text/css"; break;
-                        case "app.js": mime = "text/javascript"; break;
-                        case "icon-192.png": case "icon-180.png": case "icon-512.png": mime = "image/png"; break;
-                        default: return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", Collections.emptyMap(), null);
-                    }
+                    if (name.endsWith(".html")) mime = "text/html";
+                    else if (name.endsWith(".css")) mime = "text/css";
+                    else if (name.endsWith(".js")) mime = "text/javascript";
+                    else if (name.endsWith(".json")) mime = "application/json";
+                    else if (name.endsWith(".webmanifest")) mime = "application/manifest+json";
+                    else if (name.endsWith(".png")) mime = "image/png";
+                    else if (name.endsWith(".svg")) mime = "image/svg+xml";
+                    else if (name.endsWith(".txt")) mime = "text/plain";
+                    else return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", Collections.emptyMap(), null);
                     try {
-                        return new WebResourceResponse(mime, mime.equals("image/png") ? null : "UTF-8", 200, "OK",
+                        return new WebResourceResponse(mime, mime.equals("image/png") || mime.equals("image/svg+xml") ? null : "UTF-8", 200, "OK",
                             Collections.singletonMap("Cache-Control", "no-store"), getAssets().open(name));
-                    } catch (IOException ignored) { }
+                    } catch (IOException | RuntimeException ignored) { }
                 }
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", Collections.emptyMap(), null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (!request.isForMainFrame()) return !"https".equals(url.getScheme()) && !"about:blank".equals(url.toString());
+                if (HOST.equals(url.getHost()) && "https".equals(url.getScheme())) return false;
                 if (LOCAL.equals(url.toString())) return false;
                 if (request.hasGesture()) openWeb(url);
                 return true;

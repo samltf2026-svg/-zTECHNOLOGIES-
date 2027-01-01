@@ -1,8 +1,8 @@
 const PREFIX = 'ztech-workspace-';
 // Bump this revision whenever an asset in this shell changes.
-const CACHE = PREFIX + '4';
+const CACHE = PREFIX + '7';
 const SCOPE = self.registration.scope;
-const assets = ['./', './manifest.webmanifest', './app.js', './style.css', './icon-180.png', './icon-192.png', './icon-512.png', './apps/tools.css', './apps/common.js', './apps/browser.html', './apps/browser.js', './apps/gallery.html', './apps/gallery.js', './apps/utilities.html', './apps/utilities.js'].map(path=>new URL(path,SCOPE).href);
+const assets = ['./', './manifest.webmanifest', './app.js', './style.css', './icon-180.png', './icon-192.png', './icon-512.png', './apps/tools.css', './apps/common.js', './apps/browser.html', './apps/browser.js', './apps/gallery.html', './apps/gallery.js', './apps/utilities.html', './apps/utilities.js', './apps/files.html', './apps/files.js', './apps/planner.html', './apps/planner.js', './apps/budget.html', './apps/budget.js', './apps/media.html', './apps/media.js', './apps/settings.html', './apps/settings.js', './apps/assistant.html', './apps/assistant.js', './apps/publish.html', './apps/publish.js', './apps/store.html', './apps/store.js'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{
   await (await caches.open(CACHE)).addAll(assets.map(url=>new Request(url,{cache:'reload'})));
   await self.skipWaiting();
