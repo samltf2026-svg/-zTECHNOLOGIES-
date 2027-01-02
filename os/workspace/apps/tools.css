@@ -20,3 +20,20 @@ header a{color:#eaf2ff}
 .chat-form{display:flex;gap:.5rem}
 .chat-form input{flex:1 1 auto;min-width:0}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Real store listings (store.html/store.js) */
+.store-card{padding:.6rem}
+.store-shot{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:.55rem;border:1px solid var(--line);background:var(--panel);margin-bottom:.55rem}
+.store-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.store-icon{width:44px;height:44px;object-fit:contain;border-radius:10px;background:var(--panel);border:1px solid var(--line);padding:4px;flex:none}
+.store-icon-dark{background:#171a21;padding:6px}
+.store-detail-head{display:flex;gap:.8rem;align-items:center;margin:.8rem 0 .2rem}
+.store-detail-head h2{margin:0}
+.store-detail-icon{width:72px;height:72px;object-fit:contain;border-radius:16px;background:var(--panel);border:1px solid var(--line);padding:8px;flex:none}
+.store-features{margin:.4rem 0;padding-left:1.2rem}
+.store-features li{margin:.3rem 0}
+.store-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem;margin:.6rem 0}
+.store-fig{margin:0;min-width:0}
+.store-fig img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:.6rem;border:1px solid var(--line);background:var(--panel)}
+.store-fig figcaption{font-size:.82rem;color:var(--muted);margin-top:.3rem;overflow-wrap:anywhere}
+@media(max-width:540px){.store-detail-icon{width:56px;height:56px}.store-detail-head{align-items:flex-start}}

@@ -1,0 +1,73 @@
+ⓩTECHNOLOGIES OS Workspace 0.8 — which download is for which device
+Built 2 January 2027. Free to use and free to publish from this site.
+No account, subscription or payment is needed.
+
+IMPORTANT, honestly: no single file installs ⓩTECHNOLOGIES OS on every
+device. This is a web workspace and an Android preview app, not a
+replacement operating system and not a universal installer. Pick the
+download below that matches your device, then follow its steps.
+
+1. UNIVERSAL ZIP — ztechnologies-os-0.8-universal.zip
+   Best all-in-one download for a computer. It contains the web OS,
+   the Android APK and AAB, this guide and the 0.7 ZIP. Unzip it and
+   pick the right file for your device — the ZIP itself does not run.
+   - Computer / browser: open web/index.html from the unzipped folder,
+     or serve the web folder over HTTPS or localhost for full offline
+     and install behaviour. Files kept in the browser (notes, photos,
+     published apps, email drafts) stay in that browser on that device;
+     back up originals elsewhere.
+   - Android phone: use android/ .apk file (see 2).
+   - iPhone: there is no native iPhone installer in this bundle. Open
+     the live website in Safari and use Share > Add to Home Screen
+     (enable Open as Web App if shown).
+
+2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 9)
+   For Android 8 or newer with Android System WebView. Signed with the
+   same preview signing key as the earlier 0.8 APK, and build 9 is newer
+   than build 8, so it can install as an update over the older 0.8 APK —
+   uninstalling or a different signing key would break that, so keep
+   this file safe if you later rebuild. Back up local data first; it is
+   a preview and has not been tested on every physical phone. To install,
+   open the APK on the phone and allow install from this source if Android
+   asks. Everything runs on-device; there is no sign-in.
+
+3. ANDROID AAB — ztechnologies-os-0.8-android.aab
+   For publishing to Google Play only. It is unsigned, cannot be
+   installed directly on a phone, and needs the owner's Play signing
+   before upload.
+
+4. WEB-APP (PWA) ZIP — ztechnologies-os-0.8-web-app.zip
+   Just the current web workspace (HTML, CSS, JavaScript, manifest,
+   icons and service worker), for hosting yourself over HTTPS or on
+   localhost, or for browser "Install app / Add to Home Screen" where
+   your browser offers it. Unzip, serve the folder, open it, and use
+   your browser's Install/Add-to-Home-Screen option when offered.
+
+5. DESKTOP ZIP — ztechnologies-os-0.8-desktop.zip
+   The PC-style desktop edition on its own (desktop.html + README).
+   Open desktop.html in a browser. It is a preview desktop in the
+   browser, not a replacement PC operating system.
+
+6. SINGLE-FILE HTML — ztechnologies-os-0.8-single-file.html
+   The workspace start page with its CSS and JavaScript inlined into
+   one file, so it opens anywhere. Honest limit: it is the start page
+   shell only — the app pages (Gallery, Files, Store, ⓩcode…) live in
+   the ZIP/web folders, so use the ZIP for the full workspace.
+
+7. SOURCE ZIP — ztechnologies-os-0.8-source.zip
+   The current source files themselves: workspace, ⓩcode, creators,
+   desktop edition, install page, company OS page, Android build tools
+   and tests. For reading, editing or rebuilding — not a ready-to-run
+   installer. The separate file downloads on the install page (CSS,
+   JavaScript, HTML, manifest, icons, this guide) are single pieces
+   from this same build.
+
+8. EARLIER VERSIONS
+   0.7 (inside the Universal ZIP) and 0.1-0.6 ZIPs/APKs on the OS
+   downloads page are older builds. They still download, but they do
+   not have the latest Store listings, pictures or ⓩTECHNOLOGIES AI
+   page. The 0.5 Android/emulator packages need manual setup and will
+   not replace your phone's system.
+
+Real ⓩTECHNOLOGIES email and online sign-in are not included yet.
+The email page in the workspace is a preview with sample mail.

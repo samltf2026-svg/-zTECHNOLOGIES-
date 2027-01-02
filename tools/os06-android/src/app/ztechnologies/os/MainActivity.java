@@ -62,11 +62,13 @@ public final class MainActivity extends Activity {
                     else if (name.endsWith(".json")) mime = "application/json";
                     else if (name.endsWith(".webmanifest")) mime = "application/manifest+json";
                     else if (name.endsWith(".png")) mime = "image/png";
+                    else if (name.endsWith(".jpg") || name.endsWith(".jpeg")) mime = "image/jpeg";
+                    else if (name.endsWith(".webp")) mime = "image/webp";
                     else if (name.endsWith(".svg")) mime = "image/svg+xml";
                     else if (name.endsWith(".txt")) mime = "text/plain";
                     else return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", Collections.emptyMap(), null);
                     try {
-                        return new WebResourceResponse(mime, mime.equals("image/png") || mime.equals("image/svg+xml") ? null : "UTF-8", 200, "OK",
+                        return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8", 200, "OK",
                             Collections.singletonMap("Cache-Control", "no-store"), getAssets().open(name));
                     } catch (IOException | RuntimeException ignored) { }
                 }

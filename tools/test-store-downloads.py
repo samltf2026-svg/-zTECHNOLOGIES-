@@ -1,0 +1,131 @@
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import functools, threading, zipfile, io
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(SimpleHTTPRequestHandler, directory=root))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f'http://127.0.0.1:{server.server_port}/os/workspace/'
+site = f'http://127.0.0.1:{server.server_port}/'
+
+with sync_playwright() as p:
+    for engine, device in [(p.chromium, 'Pixel 7'), (p.webkit, 'iPhone 13'), (p.firefox, None)]:
+        browser = engine.launch()
+        ctx = browser.new_context(**(p.devices[device] if device else {}), accept_downloads=True)
+        page = ctx.new_page(); errors = []
+        page.on('pageerror', lambda exc: errors.append(str(exc)))
+
+        # --- Store: real logos, real screenshots, detail views ---
+        page.goto(base + 'apps/store.html')
+        expect(page.get_by_role('heading', name='Store', exact=True)).to_be_visible()
+        assert page.locator('#official-list article').count() == 16, page.locator('#official-list article').count()
+        assert page.locator('#pc-list article').count() == 4
+        assert page.locator('#alternatives-list article').count() == 6
+        page.evaluate('''() => { document.querySelectorAll('#official-list .store-shot, #pc-list .store-shot, #official-list .store-icon, #pc-list .store-icon').forEach(el => el.scrollIntoView({block:'center'})); }''')
+        page.wait_for_function("""() => [...document.querySelectorAll('#official-list .store-shot, #official-list .store-icon, #pc-list .store-shot, #pc-list .store-icon')].every(el => el.complete && (el.naturalWidth > 0 || el.src.endsWith('.svg')))""", timeout=15000)
+        for card in page.locator('#official-list article').all() + page.locator('#pc-list article').all():
+            shots = card.locator('img.store-shot')
+            assert shots.count() == 1, card.inner_text()[:120]
+            assert shots.first.evaluate('el => el.complete && el.naturalWidth > 0'), shots.first.get_attribute('src')
+            icons = card.locator('img.store-icon')
+            assert icons.count() == 1, card.inner_text()[:120]
+            assert icons.first.evaluate("el => el.complete && (el.naturalWidth > 0 || el.src.endsWith('.svg'))"), icons.first.get_attribute('src')
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+        # Roblox Studio detail: real about text, features, official images + source.
+        page.locator('#store-search').fill('Roblox Studio')
+        card = page.locator('#pc-list article')
+        expect(card).to_have_count(1)
+        card.get_by_role('button', name='View listing').click()
+        detail = page.locator('#store-detail')
+        expect(detail).to_be_visible()
+        expect(detail).to_contain_text('hundreds of millions of Roblox users')
+        expect(detail).to_contain_text('Easy 3D world building')
+        expect(detail).to_contain_text("maker’s real logo and official listing images")
+        figs = detail.locator('.store-fig img')
+        assert figs.count() == 3, figs.count()
+        for i in range(figs.count()):
+            assert figs.nth(i).evaluate('el => el.complete && el.naturalWidth > 0'), figs.nth(i).get_attribute('src')
+        cta = detail.get_by_role('link', name='Get Roblox Studio free')
+        assert cta.get_attribute('href') == 'https://create.roblox.com/docs/studio/setup'
+        assert cta.get_attribute('target') == '_blank'
+        assert 'noopener' in (cta.get_attribute('rel') or '')
+        src = detail.get_by_role('link', name='Official listing: Roblox Creator Hub — Studio setup & docs')
+        expect(src).to_be_visible()
+        page.locator('#store-detail-close').click()
+        expect(detail).to_be_hidden()
+
+        # A ⓩ game detail with its real OS screenshot.
+        page.locator('#store-search').fill('Games')
+        page.locator('#official-list article', has_text='Play Dot Dash and make games').get_by_role('button', name='View listing').click()
+        expect(detail).to_contain_text('Dot Dash')
+        expect(detail).to_contain_text('tap the moving dot')
+        assert detail.locator('.store-fig img').count() == 1
+        assert detail.locator('.store-fig img').first.evaluate('el => el.complete && el.naturalWidth > 0')
+        page.locator('#store-detail-close').click()
+
+        # OS downloads detail: real Universal ZIP download.
+        page.locator('#store-search').fill('OS downloads')
+        page.locator('#official-list article', has_text='OS versions, packages and install choices').get_by_role('button', name='View listing').click()
+        expect(detail).to_contain_text('Universal ZIP')
+        zip_link = detail.get_by_role('link', name='Download Universal ZIP (0.8)')
+        assert zip_link.get_attribute('download') == 'ⓩTECHNOLOGIES-OS-0.8-universal.zip'
+        with page.expect_download() as dl:
+            zip_link.click()
+        download = dl.value
+        assert download.suggested_filename == 'ⓩTECHNOLOGIES-OS-0.8-universal.zip', download.suggested_filename
+        saved = download.path()
+        assert Path(saved).stat().st_size > 1000000
+        with zipfile.ZipFile(saved) as z:
+            assert z.testzip() is None
+            names = z.namelist()
+            assert 'web/apps/store.html' in names and 'web/apps/store.js' in names
+            assert any(n.endswith('.apk') for n in names), names[-8:]
+            assert any(n.endswith('.aab') for n in names)
+            assert 'INSTALL-GUIDE.txt' in names
+        page.locator('#store-detail-close').click()
+        page.locator('#store-search').fill('')
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+        # --- Install page chooser: every download really downloads ---
+        page.goto(site + 'os/install/#downloads')
+        expect(page.get_by_role('heading', name='Download options — every real file')).to_be_visible()
+        links = page.locator('#downloads a[download]')
+        count = links.count()
+        assert count >= 30, count
+        hrefs = links.evaluate_all('els => els.map(e => e.href)')
+        for href in dict.fromkeys(hrefs):
+            resp = ctx.request.get(href)
+            assert resp.ok, (href, resp.status)
+            assert len(resp.body()) > 0, href
+        # A few real clicks must produce files with the right names.
+        for name, expected in [('Download style.css', 'style.css'), ('Download app.js', 'app.js'),
+                               ('Download single-file HTML (0.8)', 'ztechnologies-os-0.8-single-file.html'),
+                               ('Download install guide (txt)', 'INSTALL-GUIDE.txt')]:
+            with page.expect_download() as dl:
+                page.get_by_role('link', name=name).click()
+            assert dl.value.suggested_filename == expected, (name, dl.value.suggested_filename)
+            assert Path(dl.value.path()).stat().st_size > 0
+        # Source ZIP is a real zip with the current store files.
+        resp = ctx.request.get(site + 'os/releases/0.8/downloads/ztechnologies-os-0.8-source.zip')
+        assert resp.ok
+        with zipfile.ZipFile(io.BytesIO(resp.body())) as z:
+            assert z.testzip() is None
+            assert 'os/workspace/apps/store.js' in z.namelist()
+        # APK is a real signed package, not a text stub.
+        apk = ctx.request.get(site + 'os/releases/0.8/ⓩTECHNOLOGIES-OS-0.8-android.apk')
+        assert apk.ok and apk.body()[:2] == b'PK'
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+        # --- Workspace home Install button downloads the Universal ZIP ---
+        page.goto(base)
+        expect(page.get_by_role('button', name='Install this workspace')).to_be_visible()
+        page.evaluate("window.dispatchEvent(new Event('beforeinstallprompt'))")
+        with page.expect_download() as dl:
+            page.get_by_role('button', name='Install this workspace').click()
+        assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        assert not errors, errors[:3]
+        browser.close()
+print('store-downloads tests pass')

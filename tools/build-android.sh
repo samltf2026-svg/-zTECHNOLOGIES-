@@ -8,9 +8,10 @@ bundletool=${BUNDLETOOL_JAR:?Set BUNDLETOOL_JAR to the Android bundletool JAR}
 a=tools/os06-android
 version=${OS_VERSION:-0.8}
 out=${1:-./build-os08}
-mkdir -p "$out/local/assets/apps" "$out/classes" "$out/dex" "$out/base"
+mkdir -p "$out/local/assets/apps" "$out/local/assets/ai" "$out/classes" "$out/dex" "$out/base"
 cp os/workspace/{index.html,style.css,app.js,sw.js,manifest.webmanifest,icon-180.png,icon-192.png,icon-512.png} "$out/local/assets/"
-cp os/workspace/apps/* "$out/local/assets/apps/"
+cp -r os/workspace/apps/* "$out/local/assets/apps/"
+cp -r os/workspace/ai/* "$out/local/assets/ai/"
 "$bt/aapt2" compile --dir "$a/res" -o "$out/res.zip"
 javac --release 8 -classpath "$jar" -d "$out/classes" "$a/src/app/ztechnologies/os/MainActivity.java"
 "$bt/d8" --min-api 26 --lib "$jar" --output "$out/dex" $(find "$out/classes" -name '*.class')
