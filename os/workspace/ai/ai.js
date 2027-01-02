@@ -10,7 +10,7 @@ function cleanLine(line){return line.replace(/^\s*(?:[-*•]\s*)?(?:\[[ xX]\]\s*
 function makePlan(text){const source=String(text).split(/\n/).flatMap(line=>{const cleaned=cleanLine(line);return cleaned?cleaned.split(/(?<=[.!?])\s+/):[]}).map(s=>s.trim()).filter(s=>s.length>=8&&s.length<=240);const actionWords=/\b(write|make|create|check|review|call|email|send|buy|prepare|practice|read|finish|start|plan|book|fix|clean|organize|study|test|download|upload|ask|show|build|design|record|play|take|bring|visit)\b/i;const timed=/\b\d{1,2}:\d{2}\b|\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d{4}-\d{2}-\d{2})\b/i;const chosen=[];const seen=new Set();for(const s of source){const key=s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(seen.has(key))continue;seen.add(key);chosen.push({s,priority:(timed.test(s)?2:0)+(actionWords.test(s)?1.5:0)})}chosen.sort((a,b)=>b.priority-a.priority);const picked=chosen.slice(0,10).map(x=>x.s);if(!picked.length)return 'Add a note or a few steps, then run “Make an action plan”.';return 'Suggested first step: '+picked[0]+'\n\n'+picked.map(s=>'- [ ] '+s).join('\n')}
 function keyTerms(text){const freq=frequencies(text);const caps=new Map();for(const m of String(text).matchAll(/\b(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+|[A-Z]{2,})\b/g)){const term=m[0].trim();if(!stopwords.has(term.toLowerCase()))caps.set(term,(caps.get(term)||0)+1)}const phrases=[...caps.entries()].sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,6).map(x=>x[0]);const common=[...freq.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);return [...new Set([...phrases,...common])].slice(0,10)}
 function explainText(text){const list=sentences(text);if(!list.length)return 'Add some text first, then run ⓩTECHNOLOGIES AI again.';const freq=frequencies(text);const important=list.map((s,i)=>({s,i,score:scoreSentence(s,freq,i,list.length)})).sort((a,b)=>b.score-a.score)[0].s;const terms=keyTerms(text);return 'In one sentence: '+important+'\n\nKey words: '+(terms.length?terms.join(', '):'none found')+'\n\nSimple steps:\n'+list.slice(0,5).map(s=>'- '+s).join('\n')+'\n\nTip: read the key words first, then the simple steps.'}
-function improve(text){const replacements=[[/\butilise\b/gi,'use'],[/\butilize\b/gi,'use'],[/\bin order to\b/gi,'to'],[/\bdue to the fact that\b/gi,'because'],[/\ba lot of\b/gi,'many'],[/\blots of\b/gi,'many'],[/\bjust wanted to\b/gi,'wanted to'],[/\bactually\b/gi,''],[/\breally\b/gi,''],[/\bvery\b/gi,'']];let out=String(text).replace(/\r\n?/g,'\n');for(const [pattern,replacement] of replacements)out=out.replace(pattern,replacement);return out.split('\n').map(line=>{let s=line.replace(/[ \t]+/g,' ').trim();if(!s||s.endsWith(':')||/^[-*•\d]/.test(s))return s;s=s.replace(/\s+([,.!?;:])/g,'$1');s=s.replace(/(^\w|[.!?]\s+\w)/g,c=>c.toUpperCase());if(/[a-z0-9]$/.test(s)&&s.length>25)s+='.';return s}).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function improve(text){const replacements=[[/\butilise\b/gi,'use'],[/\butilize\b/gi,'use'],[/\bin order to\b/gi,'to'],[/\bdue to the fact that\b/gi,'because'],[/\ba lot of\b/gi,'many'],[/\blots of\b/gi,'many'],[/\bjust wanted to\b/gi,'wanted to'],[/\bactually\b/gi,''],[/\breally\b/gi,''],[/\bvery\b/gi,''],[/\bdont\b/gi,'don\'t'],[/\bcant\b/gi,'can\'t'],[/\bwont\b/gi,'won\'t'],[/\bisnt\b/gi,'isn\'t'],[/\barent\b/gi,'aren\'t'],[/\bdoesnt\b/gi,'doesn\'t'],[/\bdidnt\b/gi,'didn\'t'],[/\bim\b/gi,'I\'m'],[/\bive\b/gi,'I\'ve'],[/\bthats\b/gi,'that\'s'],[/\btheres\b/gi,'there\'s'],[/\bwhats\b/gi,'what\'s'],[/\bgonna\b/gi,'going to'],[/\bwanna\b/gi,'want to'],[/\bgotta\b/gi,'have to'],[/\bi\b/g,'I']];let out=String(text).replace(/\r\n?/g,'\n');for(const [pattern,replacement] of replacements)out=out.replace(pattern,replacement);out=out.replace(/\b(\w+)\s+\1\b/gi,'$1');out=out.replace(/^me and (him|her|them)\b/i,(m2,w2)=>({him:'He',her:'She',them:'They'}[w2.toLowerCase()])+' and I');out=out.replace(/\b(a|an)\s+([a-z][a-z]*)/gi,(m2,art,w2)=>{const lw=w2.toLowerCase();if(/^(hour|honest|heir)/.test(lw))return 'an '+w2;if(/^(uni|use|one|eu)/.test(lw))return 'a '+w2;return /^[aeiou]/i.test(w2)?'an '+w2:'a '+w2});return out.split('\n').map(line=>{let s=line.replace(/[ \t]+/g,' ').trim();if(!s||s.endsWith(':')||/^[-*•\d]/.test(s))return s;s=s.replace(/\s+([,.!?;:])/g,'$1');s=s.replace(/(^\w|[.!?]\s+\w)/g,c=>c.toUpperCase());if(/[a-z0-9]$/.test(s)&&s.length>25)s+='.';return s}).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 function uniqueMatches(text,pattern){return [...new Set((String(text).match(pattern)||[]).map(s=>s.trim()))].slice(0,30)}
 function extract(text){const dates=[...uniqueMatches(text,/\b\d{4}-\d{2}-\d{2}\b/g),...uniqueMatches(text,/\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b/g),...uniqueMatches(text,/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?/gi),...uniqueMatches(text,/\b\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+\d{4})?/gi)];const times=uniqueMatches(text,/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b/gi);const money=uniqueMatches(text,/(?:[£$€]\s*\d[\d,]*(?:\.\d{2})?|\b\d[\d,]*(?:\.\d{2})?\s*(?:GBP|USD|EUR|pounds?|dollars?|euros?)\b)/gi);const emails=uniqueMatches(text,/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi);const links=uniqueMatches(text,/\bhttps?:\/\/[^\s)]+/gi);const todos=String(text).split('\n').map(cleanLine).filter(s=>/^[-*•\[\d]/.test(s.trim())||/\b(todo|task|remember|must|need to|have to)\b/i.test(s)).map(s=>s.slice(0,220)).slice(0,15);function section(name,rows){return name+':\n'+(rows.length?rows.map(x=>'- '+x).join('\n'):'- none found')}const result=[section('Dates',dates),section('Times',times),section('Money amounts',money),section('Email addresses',emails),section('Links',links),section('Possible to-dos',todos)].join('\n\n');return result}
 
@@ -149,11 +149,61 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     for(let i=1;i<=m;i++){const cur=[i]; for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))} prev=cur;}
     return prev[n];
   }
+  const EXTRA_KB=[
+    [/mitosis|cell division|binary fission/i,'mitosis and cell division','One cell copies itself into two identical cells.','Mitosis is how a cell divides to make two genetically identical daughter cells. The DNA is copied first, then the cell splits: the chromosomes line up, separate to opposite ends, and the cell pinches in two. Mitosis is used for growth and for repairing damaged or worn-out cells, like new skin and blood cells.'],
+    [/meiosis|sperm cells|egg cells|gametes?/i,'meiosis making sex cells','Halving the chromosome number so a baby can inherit half from each parent.','Meiosis is cell division that makes sex cells (sperm and egg cells) with HALF the usual number of chromosomes. When a sperm and egg join at fertilisation, the full number is restored in the baby. Meiosis also shuffles genes, which is why brothers and sisters look similar but not identical. Compared with mitosis: mitosis makes identical body cells for growth and repair; meiosis makes varied sex cells for reproduction.'],
+    [/\bdna\b|gene|chromosome|hereditary|inherited trait/i,'DNA genes and chromosomes','Instructions for building you, written in chemical letters.','DNA is the instruction code inside almost every cell. It is made of two twisting strands with chemical letters A, C, G and T. A section of DNA is a gene — genes carry instructions for making proteins, which build and run your body. Traits like eye colour come from genes inherited from both parents, which is why siblings can look similar but not identical.'],
+    [/nucleus|mitochondria|organelle|cell membrane|cytoplasm/i,'cell parts nucleus and mitochondria','Parts inside a cell each do a job.','Inside a cell, parts called organelles each have a job. The nucleus is the control centre holding the DNA instructions. Mitochondria release energy from food for the cell. The cell membrane controls what enters and leaves, and the cytoplasm is the jelly-like inside where most parts sit.'],
+    [/atom|molecule|element\b|compound\b|periodic table/i,'atoms molecules and elements','Tiny building blocks everything is made of.','An atom is the smallest unit of an element — the tiny particle that still behaves like that element. Atoms join together to make molecules (two or more atoms bonded), and compounds are molecules made from different elements, like water. The periodic table lists every element, such as oxygen, iron and gold, each with a symbol like O, Fe and Au.'],
+    [/solid liquid gas|states of matter|melting point|boiling point/i,'states of matter melting and boiling','Solid, liquid or gas — particles decide.','Matter usually comes as a solid (particles packed tightly), a liquid (particles can flow past each other) or a gas (particles spread out). Heating gives particles energy: solids melt into liquids, liquids boil into gases. Cooling reverses it — gases condense, liquids freeze. Changing state does not change the substance, only how its particles move.'],
+    [/kinetic energy|potential energy|energy transfer|stores of energy/i,'energy stores and transfers','Energy moves and changes form, never vanishes.','Energy is the ability to do work or cause change. It can be stored — kinetic (moving), potential (stored, like a raised ball or stretched spring), chemical (in fuels and food), thermal (heat) and nuclear — and transferred as electricity, light, sound or heat. Energy is never created or destroyed, only moved or changed from one form to another.'],
+    [/\bsun\b|daylight|\bstars?\b/i,'the Sun and stars','Giant balls of hot gas making light and heat.','The Sun is a star — a giant ball of very hot glowing gas. It makes energy by fusing hydrogen into helium in its core, and that energy travels to Earth as light and heat, which plants and weather systems depend on. Other stars are suns far away; they look tiny because they are so distant.'],
+    [/eclipse/i,'eclipses','One body blocking light to another.','A solar eclipse happens when the Moon passes between the Sun and Earth, so the Moon’s shadow falls on part of Earth and the sky darkens for a few minutes. In a lunar eclipse, Earth passes between the Sun and the Moon, and Earth’s shadow makes the Moon look dim or reddish.'],
+    [/\btides?\b|ebb and flow/i,'ocean tides','The Moon’s gravity pulling the seas.','Tides are the regular rise and fall of the sea. The Moon’s gravity pulls on Earth’s oceans, bulging the water toward the Moon — that bulge is high tide, and the opposite side of Earth bulges too. As Earth spins through these bulges, most coasts get roughly two high tides a day.'],
+    [/\bfloat|buoyancy|sinking|sinks\b/i,'floating and buoyancy','Pushy water holding things up.','A thing floats when the water pushes up on it (buoyancy) at least as strongly as gravity pulls it down. Shape matters: a steel ship floats because its hollow shape pushes aside a lot of water and spreads its weight out. If the object pushes aside less water than it weighs, it sinks.'],
+    [/aeroplane|airplane|wings.*lift|how.*planes/i,'how planes fly','Wings making lift from moving air.','A plane’s wings are shaped so air moves faster over the top than underneath, which lowers air pressure above the wing and creates lift pushing the plane up. Engines (jets or propellers) push the plane forward through the air, and the tail fins keep it pointing the right way. More lift than weight means it climbs.'],
+    [/sky.*blue|blue.*sky/i,'why the sky is blue','Air scattering sunlight’s blue light.','Sunlight looks white but contains all colours. As it passes through air, tiny air molecules scatter short blue waves in every direction much more than other colours — this is Rayleigh scattering. That scattered blue light reaches your eyes from all over the sky, so the sky looks blue. At sunset the light travels through more air, the blue is scattered away, and reds and oranges remain.'],
+    [/atmosphere|layers of air|air pressure/i,'the atmosphere','The blanket of air around Earth.','Earth’s atmosphere is the layer of gases trapped around the planet by gravity — mostly nitrogen and oxygen, plus water vapour and other gases. It thins with height, which is why mountaintops are hard to breathe on. The atmosphere gives us air to breathe, protects us from most harmful rays and burning space rocks, and traps some heat to keep Earth warm.'],
+    [/climate change|global warming|greenhouse gas/i,'climate change and greenhouse gases','Gases trapping extra heat like a blanket.','Some gases in the atmosphere — greenhouse gases like carbon dioxide and methane — trap heat from the Sun instead of letting it all escape to space. Burning fossil fuels and cutting down forests adds more of these gases, thickening the blanket and warming the planet over time. That shifts weather patterns, melts ice and raises sea levels — this is climate change.'],
+    [/fossil fuel|renewable energy|solar panel|wind turbine/i,'fossil fuels and renewables','Burned fuels versus energy that refills itself.','Fossil fuels — coal, oil and gas — formed from ancient living things and release lots of stored energy when burned, but they run out and pollute. Renewable sources refill naturally: sunlight (solar panels), wind (turbines), flowing water (hydroelectric) and Earth’s heat (geothermal). They make cleaner electricity without using anything up.'],
+    [/\bsoil\b|topsoil|humus/i,'soil','Broken rock mixed with dead living stuff.','Soil is the loose layer on Earth’s surface made of weathered rock particles, water, air and humus (dead plants and animals). The dark, crumbly topsoil holds nutrients plants need to grow. Worms and microbes mix and improve soil, and roots help stop it washing away — which is why forests protect the ground beneath them.'],
+    [/pollinat|\bflower\b|parts of a plant/i,'plant parts and pollination','Roots drink, leaves cook, flowers make seeds.','A plant’s roots anchor it and absorb water and minerals. The stem lifts leaves toward light and carries water up and food around. Leaves make food by photosynthesis. Flowers are the plant’s reproduction parts: pollination moves pollen from flower to flower (often carried by bees), then the flower can make seeds.'],
+    [/immune|vaccin|antibod/i,'immune system and vaccines','Defences that learn germs and remember them.','Your immune system defends your body with white blood cells and antibodies that attack germs. After fighting an infection once, it remembers the germ’s pattern, so next time it responds faster — that is why you usually catch chickenpox only once. Vaccines safely train this memory by showing the immune system a harmless version or piece of a germ, so it is ready for the real one.'],
+    [/skeleton|muscles|tendons|ligaments/i,'skeleton and muscles','A frame pulled by muscles.','Your skeleton is a frame of bones that supports your body, protects organs like your brain and heart, and makes blood cells inside its marrow. Muscles pull on bones through tendons to move you; ligaments connect bone to bone at joints. Bones and muscles work as a team of levers controlled by your nervous system.'],
+    [/\bsenses|eyesight|hearing|taste buds/i,'your senses','Eyes, ears, nose, tongue and skin reporting in.','You sense the world through five main senses: sight (eyes react to light), hearing (ears pick up vibrations in air), smell (nose detects chemicals in the air), taste (taste buds on your tongue), and touch (receptors in skin feel pressure, temperature and pain). Your brain combines these signals instantly — which is why food tastes blander when you have a cold and cannot smell it.'],
+    [/\bteeth\b|\btooth\b|dentist|cavities/i,'teeth','Hard choppers for biting and grinding.','Teeth are made of enamel — the hardest substance in your body — over dentine and a soft centre with nerves and blood. Different shapes do different jobs: flat incisors bite, pointy canines tear, and broad molars grind. Brushing with fluoride toothpaste removes plaque bacteria that cause cavities (holes), and dentists check teeth before small problems grow.'],
+    [/vitamin|balanced diet|nutrients|carbohydrate/i,'food nutrients and balanced diet','Fuel, building blocks and protection on a plate.','Food provides nutrients your body uses: carbohydrates and fats for energy, proteins for growth and repair, vitamins and minerals in small amounts for health, plus water and fibre. A balanced diet mixes these in roughly right amounts — plenty of vegetables and fruit, starchy foods, some protein foods, dairy or alternatives, and not too much sugar, salt or fat.'],
+    [/ancient egypt|pyramid|pharaoh|hieroglyph/i,'Ancient Egypt','Pyramids, pharaohs and the Nile.','Ancient Egypt was a civilisation along the Nile River in north-east Africa, famous for pyramids — giant tombs built for pharaohs (kings and queens) over 4,500 years ago. Egyptians wrote in picture symbols called hieroglyphs, farmed fertile land beside the yearly flooding Nile, and believed in life after death, which is why they preserved bodies as mummies.'],
+    [/roman|ancient rome/i,'the Romans','Empire builders from Italy.','The Romans built a huge empire from Italy across Europe, North Africa and the Middle East. They were famous engineers: straight roads, aqueducts carrying water, baths and concrete buildings, many still standing. Roman Britain lasted about 400 years (from AD 43). Latin, the Roman language, gave roots to languages like French, Spanish and Italian — and many English words.'],
+    [/viking/i,'the Vikings','Sea-going explorers and traders from Scandinavia.','The Vikings came from Scandinavia (modern Norway, Sweden and Denmark). After the famous 793 raid on Lindisfarne, they traded, settled and explored widely by longship — reaching Iceland, Greenland and even North America. Many Vikings were farmers and traders, not just raiders, and their Norse myths (Thor, Odin and Loki) still influence stories today.'],
+    [/stone age|prehistoric|ice age/i,'the Stone Age','Before writing: stone tools and hunter-gatherers.','The Stone Age is the long period before written records when people made tools from stone, wood and bone. Early humans hunted animals, gathered plants and lived in small wandering groups. Later Stone Age people farmed, made pottery and built monuments like Stonehenge. We learn about them from tools, bones, cave paintings and fossils — writing had not been invented yet.'],
+    [/world war/i,'the World Wars','Two global wars in the 1900s changed the world.','World War I (1914–1918) and World War II (1939–1945) were fought across much of the world. In WWII, Britain’s cities were bombed during the Blitz, the Holocaust murdered millions of Jewish people and others, and the war ended in 1945 when Germany surrendered in May and Japan in September. After the wars, organisations like the United Nations were created to try to prevent future world wars.'],
+    [/\bbc\b|before christ|anno domini|\bcentury\b/i,'BC AD and centuries','Counting years backwards and forwards.','Historians label years BC (before Christ) counting backwards — 100 BC is earlier than 50 BC — and AD (anno domini) counting forwards from year 1. Many books now write BCE and CE instead. A century is 100 years: the 1900s (1901–2000) are the 20th century, and we are currently in the 21st century. There was no year 0.'],
+    [/desert|rainforest|jungle|grassland|savanna|tundra/i,'deserts rainforests and other biomes','Climate zones with matching plants and animals.','A biome is a huge area with a typical climate and matching living things. Deserts are dry (little rain) with cacti and animals that store water. Rainforests are hot and wet all year, packed with tall trees and species. Grasslands have few trees, and the tundra near the poles is freezing with low plants growing in the brief summer.'],
+    [/glacier|waterfall/i,'glaciers and rivers','Slow ice and flowing water reshaping land.','A glacier is a huge, slow-moving river of ice that can carve valleys and carry rocks as it grinds downhill. Rivers shape land too: they erode banks and beds, carry sediment downstream, and deposit it as floodplains and deltas where the river slows. Waterfalls form where a river drops over a hard ledge.'],
+    [/latitude|longitude|grid reference/i,'latitude and longitude','Invisible lines making a global grid.','Latitude lines run east–west around Earth measuring distance north or south of the equator (0° to 90° at the poles). Longitude lines run north–south meeting at the poles, measured east or west from Greenwich, London (0°). Together they form a grid so every place on Earth has exact coordinates.'],
+    [/qr code|barcode|bar code/i,'QR codes and barcodes','Black-and-white squares storing information.','A barcode stores a number as black stripes that a scanner reads with light. A QR code (Quick Response) stores much more — like a web link or text — in a two-dimensional square pattern that phone cameras can read even if part of it is damaged. That is why QR codes appear for menus, tickets and payment links.'],
+    [/online safety|stay safe online|stranger online|password safety/i,'staying safe online','Guard passwords, check senders, tell a trusted adult.','Staying safe online: never share passwords or codes with anyone (real companies never ask), keep profiles private, and do not accept friend requests or meet people you only know online. Check who sent a message before tapping links, and tell a trusted adult if someone makes you feel uncomfortable, sends anything upsetting, or tries to keep secrets.'],
+    [/hardware|software/i,'hardware and software','The parts you can touch, and the instructions you can’t.','Hardware is the physical parts of a computer you can touch: screen, keyboard, chip, storage drive and battery. Software is the instructions and programs that run on that hardware: the operating system (like ⓩTECHNOLOGIES OS), apps and games. Hardware without software does nothing; software needs hardware to run on.'],
+    [/loop|function|debug|if statement/i,'loops functions and debugging','Repeating, naming and fixing code chunks.','A loop repeats instructions while a condition stays true, so the computer does the boring repetitions. A function is a named chunk of code you can run again and again with different inputs. An if condition chooses which instructions run. A bug is a mistake in code, and debugging means finding and fixing it — checking outputs step by step usually finds it faster than staring.'],
+    [/\bhtml\b|webpage|web page/i,'how web pages work','HTML structure, CSS looks, JavaScript behaviour.','A web page is usually built from three layers: HTML gives the content structure (headings, paragraphs, links), CSS controls how it looks (colours, layout, fonts), and JavaScript adds behaviour (buttons that react, games, calculations). Your browser downloads these files, builds the page, and runs the JavaScript on your device. ⓩcode edits all three layers.'],
+    [/\bvat\b|sales tax|income tax/i,'tax and VAT','Money collected to pay for public services.','Tax is money collected by governments to pay for shared things like roads, schools and hospitals. VAT (value added tax in the UK and Europe) is charged as a percentage added on top of many prices — so a £20 item with 20% VAT costs £24, if the price does not already include VAT. Income tax is taken from earnings. When you calculate a price with VAT, check whether the price already includes it.'],
+    [/series circuit|parallel circuit/i,'series and parallel circuits','One loop or many branches for electricity.','In a series circuit every component sits in a single loop: if one bulb breaks, the whole circuit stops, and they share the voltage. In a parallel circuit components sit on separate branches, each getting the full voltage — if one branch breaks, the others keep working. House wiring uses parallel circuits so lamps work independently.'],
+    [/reflection|\bmirror/i,'reflection and mirrors','Light bouncing straight back.','Reflection is light bouncing off a surface. Flat mirrors reflect light in a predictable way: rays hit the mirror and bounce off at the same angle, so you see a reversed image. Shiny smooth surfaces reflect neatly; rough surfaces scatter light in all directions, which is why frosted glass looks blurry.'],
+    [/mantle|layers of.*earth|core of.*earth|\bcrust\b/i,'Earth’s layers','Crust, mantle and core like a boiled egg.','Earth has layers like a boiled egg: a thin, brittle crust where we live; a thick mantle of hot rock that slowly moves and drives plate motion; and a core of iron and nickel — solid inside, molten outside. The molten outer core’s movement generates Earth’s magnetic field, which compasses detect.'],
+    [/galaxy|universe|constellation|milky way|nebula/i,'galaxies and the universe','Stars grouped in giant swirls; everything that exists.','A galaxy is a huge group of stars, gas and dust held together by gravity — our Milky Way has hundreds of billions of stars. The universe is everything that exists: all galaxies, stars, planets, space and time expanding from the Big Bang about 13.8 billion years ago. Constellations are patterns of stars we draw on the sky; they are not physically connected.'],
+    [/satellite|rocket|space station|\borbit\b/i,'satellites and orbits','Falling around Earth forever.','An object in orbit is constantly falling toward Earth but moving sideways so fast that it keeps missing the ground, circling forever. Satellites use this to stay above Earth for photos, weather tracking, TV and GPS navigation. Rockets provide the speed needed to reach orbit — GPS works because satellites carry precise clocks and radio signals your phone compares.'],
+    [/\bspeed\b|velocity/i,'speed distance time','Speed = distance ÷ time.','Speed tells you how fast something travels: speed = distance ÷ time. If you travel 120 miles in 3 hours, your average speed is 120 ÷ 3 = 40 miles per hour. Rearranged: distance = speed × time, and time = distance ÷ speed. Keep units matching (miles with hours gives mph; kilometres with hours gives km/h).'],
+    [/\bratio\b|proportion/i,'ratio and proportion','Comparing amounts by division.','A ratio compares amounts: 3:2 means 3 parts to every 2 parts, 5 parts in total. To share £40 in ratio 3:2, each part is £40 ÷ 5 = £8, so the shares are £24 and £16. Proportion means amounts scaling together — if 4 pens cost £2, 10 pens cost £2 × (10 ÷ 4) = £5 at the same rate.'],
+    [/metaphor|simile|personification|figurative/i,'metaphors similes and personification','Saying one thing as if it were another.','A metaphor says something is something else to explain it: “time is a river”. A simile compares using like or as: “as busy as a bee”. Personification gives human actions to non-humans: “the wind whispered”. These images make writing vivid and help readers feel what you mean, not just understand it.'],
+    [/punctuation|apostrophe|full stop|capital letter/i,'punctuation','Marks that make writing clear.','Punctuation guides the reader. Capital letters start sentences and name specific people and places. Full stops end sentences. Commas separate items in lists and pauses. Apostrophes show possession (Sam’s ball) or missing letters (don’t) — but the word its meaning “belonging to it” has no apostrophe. Question marks end questions and exclamation marks add strong feeling.']
+  ];
+
   function kbFor(text){
-    for(const e of KB){ if(e[0].test(text)) return e; }
+    for(const e of KB.concat(EXTRA_KB)){ if(e[0].test(text)) return e; }
     const toks=[...new Set(words(text))];
     let best=null,bestScore=0;
-    for(const e of KB){
+    for(const e of KB.concat(EXTRA_KB)){
       const keys=words(e[1]);
       let score=0;
       for(const t of toks){ for(const k of keys){ if(t===k) score+=2; else if(t.length>=5&&k.length>=5&&lev(t,k)<=2) score+=1.5; else if(t.length>=4&&k.length>=4&&lev(t,k)<=1) score+=1; } }
@@ -216,7 +266,17 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
       [/(\d+(?:\.\d+)?)\s*(?:centimet(?:er|re)s?|cm)\b.*\b(?:inch|inches|in)\b/,1,'centimetres = inches',0.393701],
       [/(\d+(?:\.\d+)?)\s*(?:inch|inches|in)\b.*\b(?:centimet(?:er|re)s?|cm)\b/,1,'inches = centimetres',2.54],
       [/(\d+(?:\.\d+)?)\s*(?:litres?|liters?|l)\b.*\b(?:gallons?)\b/,1,'litres = US gallons',0.264172],
-      [/(\d+(?:\.\d+)?)\s*(?:gallons?)\b.*\b(?:litres?|liters?|l)\b/,1,'US gallons = litres',3.78541]
+      [/(\d+(?:\.\d+)?)\s*(?:gallons?)\b.*\b(?:litres?|liters?|l)\b/,1,'US gallons = litres',3.78541],
+      [/(\d+(?:\.\d+)?)\s*(?:kilograms?|kg)\b.*\bstones?\b/,1,'kilograms = stone',0.157473],
+      [/(\d+(?:\.\d+)?)\s*(?:stones?|st)\b.*\b(?:kilograms?|kg)\b/,1,'stone = kilograms',6.35029],
+      [/(\d+(?:\.\d+)?)\s*(?:grams?|g)\b.*\b(?:ounces?|oz)\b/,1,'grams = ounces',0.03527396],
+      [/(\d+(?:\.\d+)?)\s*(?:ounces?|oz)\b.*\b(?:grams?|g)\b/,1,'ounces = grams',28.349523],
+      [/(\d+(?:\.\d+)?)\s*(?:kilomet(?:er|re)s?|km)\b.*\b(?:met(?:er|re)s?|m)\b/,1,'kilometres = metres',1000],
+      [/(\d+(?:\.\d+)?)\s*(?:met(?:er|re)s?|m)\b.*\b(?:centimet(?:er|re)s?|cm)\b/,1,'metres = centimetres',100],
+      [/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b.*\b(?:minutes?|mins?)\b/,1,'hours = minutes',60],
+      [/(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b.*\b(?:seconds?|secs?)\b/,1,'minutes = seconds',60],
+      [/(\d+(?:\.\d+)?)\s*(?:litres?|liters?)\b.*\b(?:millilit(?:er|re)s?|ml)\b/,1,'litres = millilitres',1000],
+      [/(\d+(?:\.\d+)?)\s*(?:weeks?)\b.*\b(?:days?)\b/,1,'weeks = days',7],
     ];
     if(/celsius|fahrenheit/i.test(lower)){
       const c=lower.match(/(-?\d+(?:\.\d+)?)\s*(?:degrees?\s*)?(?:celsius|centigrade|°c|c\b)/);
@@ -225,8 +285,8 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
       if(f&&/celsius|centigrade/.test(lower)) return f[1]+'°F = '+fmtNum((parseFloat(f[1])-32)*5/9)+'°C. (Formula: −32 then ×5/9.)';
     }
     {
-      const canon=u=>/mile/.test(u)?'miles':/kilomet|km/.test(u)?'kilometres':/pound|lb/.test(u)?'pounds':/kilogram|kg/.test(u)?'kilograms':/feet|foot|ft/.test(u)?'feet':/centimet|cm/.test(u)?'centimetres':/inch/.test(u)?'inches':/gallon/.test(u)?'US gallons':/litre|liter/.test(u)?'litres':/met(?:er|re)/.test(u)?'metres':null;
-      const base=[['kilometres','miles',0.621371],['kilograms','pounds',2.20462],['metres','feet',3.28084],['centimetres','inches',0.393701],['litres','US gallons',0.264172]];
+      const canon=u=>/mile/.test(u)?'miles':/kilomet|km/.test(u)?'kilometres':/stone/.test(u)?'stone':/kilogram|kg/.test(u)?'kilograms':/gram/.test(u)?'grams':/pound|lb/.test(u)?'pounds':/ounce|oz/.test(u)?'ounces':/feet|foot|ft/.test(u)?'feet':/millilit|ml/.test(u)?'millilitres':/centimet|cm/.test(u)?'centimetres':/inch/.test(u)?'inches':/gallon/.test(u)?'US gallons':/litre|liter/.test(u)?'litres':/hour|hr/.test(u)?'hours':/minute|min/.test(u)?'minutes':/second|sec/.test(u)?'seconds':/week/.test(u)?'weeks':/day/.test(u)?'days':/met(?:er|re)/.test(u)?'metres':null;
+      const base=[['kilometres','miles',0.621371],['kilograms','pounds',2.20462],['metres','feet',3.28084],['centimetres','inches',0.393701],['litres','US gallons',0.264172],['kilograms','stone',0.157473],['grams','ounces',0.03527396],['kilometres','metres',1000],['metres','centimetres',100],['hours','minutes',60],['minutes','seconds',60],['weeks','days',7],['litres','millilitres',1000],['pounds','ounces',16]];
       const rm=text.toLowerCase().match(/how many\s+([a-z]+)\s+(?:is|in|are|does)?\s*(\d+(?:\.\d+)?)\s*([a-z]+)/i);
       if(rm){const tgt=canon(rm[1]),src=canon(rm[3]);let f=null;for(const b of base){if(b[0]===src&&b[1]===tgt)f=b[2];if(b[0]===tgt&&b[1]===src)f=1/b[2];}if(f!==null&&src&&tgt) return rm[2]+' '+src+' = '+fmtNum(parseFloat(rm[2])*f)+' '+tgt+'. (I converted that on your device \u2014 double-check for exact work.)';}
     }
@@ -240,6 +300,7 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
   function setMem(mm){save('aiMemory',mm);refreshMemoryUI();}
   function getHistory(){const h=load('aiChat',[]);return Array.isArray(h)?h.filter(x=>x&&(x.role==='user'||x.role==='assistant')&&typeof x.text==='string'):[]}
   let history=getHistory(), lastUserText='', lastAssistantText='', lastTopic='', lastResult='';
+  let pendingQuiz=null;
   function sourceText(){
     const fromPaste=(pasteInput&&pasteInput.value.trim())||'';
     return (lastResult&&lastResult.length>=8?lastResult:'')||fromPaste||lastAssistantText||lastUserText||'';
@@ -262,6 +323,8 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     if(mem.name) lines.push('Your name: '+mem.name);
     if(mem.like) lines.push('You like: '+mem.like);
     if(mem.favourite) lines.push('Your favourite: '+mem.favourite);
+    if(mem.age) lines.push('Age: '+mem.age);
+    if(mem.schoolYear) lines.push('School year: '+mem.schoolYear);
     if(Array.isArray(mem.facts)) for(const f of mem.facts) lines.push('- '+f);
     return lines.length?('Here is what I remember on this device:\n'+lines.join('\n')):'I have not saved anything about you yet. Say "my name is \u2026", "I like \u2026" or "remember that \u2026" and I will keep it on this device.';
   }
@@ -301,6 +364,46 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     if(/what do i like/i.test(lower)) return mem.like?('You told me you like '+mem.like+'.'):'You have not told me what you like yet. Say "I like \u2026" and I will remember.';
     m=text.match(/\bmy (?:dog|cat|pet|school|teacher|friend|brother|sister|birthday|address|hometown|home (?:town|city))[^.]{0,40}? is\s+([^.,\n]{2,60})/i);
     if(m){rememberSentence(text.replace(/^please\s+/i,''));return 'Saved: "'+text.replace(/\.$/,'')+'". Ask "what do you remember?" any time.'}
+
+    // quiz grading: if I asked a true/false question, grade the reply
+    if(pendingQuiz){
+      const ans=lower.replace(/[^a-z ]/g,' ').trim();
+      const saidTrue=/\b(true|yes|correct)\b/.test(ans), saidFalse=/\b(false|no)\b/.test(ans);
+      const kwHit=(pendingQuiz.keywords||[]).some(k=>k&&ans.includes(k));
+      if(saidTrue||saidFalse||kwHit){
+        const correct=saidTrue?pendingQuiz.answer===true:saidFalse?pendingQuiz.answer===false:kwHit;
+        const q=pendingQuiz; pendingQuiz=null;
+        return (correct?'Correct — well done! ':'Not quite. ')+q.explain+'\n\nWant another? Say "quiz me again" or "quiz me on '+q.topic+'".';
+      }
+      if(!/quiz|test me/i.test(lower)) pendingQuiz=null; // new question: drop the pending quiz and answer properly
+    }
+
+    // forget specific remembered things
+    m=text.match(/forget\s+(?:that\s+|about\s+)?(.+?)\s*\??$/i);
+    if(m&&m[1].trim().length>=2&&!/^(how|what|when)/i.test(m[1].trim())){
+      const phrase=m[1].trim().replace(/\.$/,''); const lp=phrase.toLowerCase();
+      const mm2=getMem(); if(!Array.isArray(mm2.facts)) mm2.facts=[];
+      let what='';
+      if(/\b(everything|all|memory)\b/i.test(lp)){ save('aiMemory',{}); refreshMemoryUI(); return 'Done — I have forgotten everything you told me on this device. Say "my name is …" any time to start again.'; }
+      if(/\bmy name\b/i.test(lp)&&mm2.name){ what='your name ('+mm2.name+')'; delete mm2.name; }
+      if(/\bi like\b|what i like/i.test(lp)&&mm2.like){ what='what you like ('+mm2.like+')'; delete mm2.like; }
+      if(/\bfavou?rite\b/i.test(lp)&&mm2.favourite){ what='your favourite ('+mm2.favourite+')'; delete mm2.favourite; }
+      if(/\bage\b/i.test(lp)&&mm2.age){ what='your age ('+mm2.age+')'; delete mm2.age; }
+      if(/\bschool year\b|\byear group\b/i.test(lp)&&mm2.schoolYear){ what='your school year ('+mm2.schoolYear+')'; delete mm2.schoolYear; }
+      const before=mm2.facts.length;
+      const needle=lp.replace(/^(that|my|i)\s+/,'').trim();
+      const tail=needle.split(/\s+/).slice(-2).join(' ');
+      mm2.facts=mm2.facts.filter(f=>{const lf=String(f).toLowerCase(); return !lf.includes(needle)&&!(tail&&lf.includes(tail));});
+      if(!what&&mm2.facts.length<before){ what='that fact'; }
+      if(what||mm2.facts.length<before){ setMem(mm2); return 'Done — forgotten: '+what+'. Ask "what do you remember?" to check what is left.'; }
+      return 'I cannot find "'+phrase+'" in what I remember. Ask "what do you remember?" and I will show you the list.';
+    }
+
+    // age and school year memory
+    m=text.match(/\bi\s*(?:am|'m|’m)\s+(\d{1,3})\s+(?:years?\s*old|yo\b)/i)||text.match(/^(?:i am|i'm|im)\s+(\d{1,3})$/i);
+    if(m&&!/how old (?:will|would)/i.test(lower)){ const mm3=getMem(); mm3.age=+m[1]; setMem(mm3); const yr=new Date().getFullYear(); return 'Thanks — I’ll remember you are '+m[1]+' (so born around '+(yr-+m[1]-1)+' or '+(yr-+m[1])+', depending on your birthday). That helps me pitch explanations at the right level. Say "forget my age" to remove it.'; }
+    m=text.match(/\bi\s*(?:am|'m|’m)\s+in\s+(?:year\s*)?(\d{1,2})\b/i)||text.match(/\bmy school year is\s+(\d{1,2})\b/i);
+    if(m){ const mm4=getMem(); mm4.schoolYear=+m[1]; setMem(mm4); return 'Got it — I’ll remember you are in year '+m[1]+'. Work for that year level can guide how I explain things. Say "forget my school year" to remove it.'; }
 
     // follow-ups that use the conversation so far
     const src=sourceText();
@@ -398,6 +501,68 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     m=text.match(/(\d+(?:\.\d+)?)\s*%\s*tip on\s*[£$€]?\s*(\d+(?:\.\d+)?)/i);
     if(m){const bill=parseFloat(m[2]),pct=parseFloat(m[1]);return 'A '+m[1]+'% tip on '+m[2]+' is '+fmtNum(bill*pct/100)+' (total '+fmtNum(bill+bill*pct/100)+').';}
 
+    // fractions, algebra, geometry, speed, ratios, date differences, durations (before plain maths)
+    {
+      const _gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1};
+      const _ff=(n,d)=>{if(d<0){n=-n;d=-d}const g=_gcd(Math.round(n),Math.round(d));n/=g;d/=g;return d===1?String(n):n+'/'+d};
+      let fm;
+      fm=text.match(/(-?\d+)\s*\/\s*(\d+)\s+(?:as|into|in)\s+(?:a\s+)?(decimal|percentage|percent)/i);
+      if(fm&&(+fm[2]!==0)){const v=(+fm[1])/(+fm[2]);return fm[1]+'/'+fm[2]+' = '+fmtNum(v)+(/percent/i.test(fm[3])?' = '+fmtNum(v*100)+'%':'')+'. (Divide the top number by the bottom number.)';}
+      fm=text.match(/(?:simplify|reduce)\s+(-?\d+)\s*\/\s*(\d+)/i);
+      if(fm&&(+fm[2]!==0))return fm[1]+'/'+fm[2]+' simplifies to '+_ff(+fm[1],+fm[2])+'. (Divide top and bottom by their biggest common factor.)';
+      fm=text.match(/(-?\d+)\s*\/\s*(\d+)\s+of\s+(-?[\d,]+(?:\.\d+)?)/i);
+      if(fm&&(+fm[2]!==0)){const base=+fm[3].replace(/,/g,'');return fm[1]+'/'+fm[2]+' of '+fm[3]+' = '+fmtNum(base*(+fm[1])/(+fm[2]))+'. (First '+fm[3]+' ÷ '+fm[2]+' = '+fmtNum(base/(+fm[2]))+', then × '+fm[1]+'.)';}
+      fm=text.match(/(-?\d+)\s*\/\s*(\d+)\s+(?:as\s+)?(?:a\s+)?mixed number/i);
+      if(fm&&(+fm[2]!==0)){const n=Math.abs(+fm[1]),d=+fm[2],w=Math.floor(n/d),rem=n%d;return fm[1]+'/'+fm[2]+' as a mixed number is '+(+fm[1]<0?'-':'')+w+' '+rem+'/'+d+' (whole '+w+', remainder '+rem+' out of '+d+').';}
+      fm=text.match(/(-?\d+)\s*\/\s*(\d+)\s*([+\-*/x×])\s*(-?\d+)\s*\/\s*(\d+)/);
+      if(fm){const n1=+fm[1],d1=+fm[2],op=fm[3],n2=+fm[4],d2=+fm[5];let n,d;if(op==='+'){n=n1*d2+n2*d1;d=d1*d2}else if(op==='-'){n=n1*d2-n2*d1;d=d1*d2}else if(op==='/' ){n=n1*d2;d=d1*n2}else{n=n1*n2;d=d1*d2}const r=_ff(n,d);return fm[1]+'/'+fm[2]+' '+op.replace('x','×')+' '+fm[4]+'/'+fm[5]+' = '+r+(r.includes('/')?' (that is '+fmtNum(n/d)+')':'')+'.';}
+      const alg=text.match(/(-?[\d\s.+\-*/x]+?)\s*=\s*(-?[\d\s.+\-*/x]+?)\s*\??$/i);
+      if(alg&&/x/i.test(alg[1]+alg[2])&&(/solve|find x|what is x/i.test(lower)||text.includes('='))){
+        const parseSide=s=>{let coeff=0,cons=0,ok=true;const terms=s.toLowerCase().replace(/\s+/g,'').replace(/-/g,'+-').split('+').filter(Boolean);for(const term of terms){let mm2=term.match(/^(-?\d+(?:\.\d+)?|-?\.\d+|-)?x(?:\/(\d+(?:\.\d+)?))?$/);if(mm2){let c=!mm2[1]?1:mm2[1]==='-'?-1:parseFloat(mm2[1]);if(mm2[2])c/=parseFloat(mm2[2]);coeff+=c;continue}mm2=term.match(/^(-?\d+(?:\.\d+)?|-?\.\d+)$/);if(mm2){cons+=parseFloat(mm2[1]);continue}ok=false;break}return{coeff,cons,ok}};
+        const L=parseSide(alg[1]),R=parseSide(alg[2]);
+        if(L.ok&&R.ok&&Math.abs(L.coeff-R.coeff)>1e-9){const xv=(R.cons-L.cons)/(L.coeff-R.coeff);return 'Solving '+alg[1].trim()+' = '+alg[2].trim()+': move the x terms together and the numbers to the other side, then divide. x = '+fmtNum(xv)+'. (Check by putting '+fmtNum(xv)+' back into the equation.)';}
+      }
+      const nums=(text.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+      const _radius=()=>{const rm=text.match(/radius\s*(?:of\s*)?(-?\d+(?:\.\d+)?)/i);if(rm)return parseFloat(rm[1]);const dm=text.match(/diameter\s*(?:of\s*)?(-?\d+(?:\.\d+)?)/i);if(dm)return parseFloat(dm[1])/2;return nums.length?nums[0]:null};
+      if(/circle/i.test(lower)&&/area/i.test(lower)){const r=_radius();if(r!==null&&r>0)return 'Area of a circle = π × radius². Radius is '+fmtNum(r)+', so area = π × '+fmtNum(r)+'² = '+fmtNum(Math.PI*r*r)+'. (Circumference would be 2 × π × radius = '+fmtNum(2*Math.PI*r)+'.)';}
+      if(/circle/i.test(lower)&&/(circumference|perimeter|all the way around)/i.test(lower)){const r=_radius();if(r!==null&&r>0)return 'Circumference of a circle = 2 × π × radius = 2 × π × '+fmtNum(r)+' = '+fmtNum(2*Math.PI*r)+'. (Area would be π × radius² = '+fmtNum(Math.PI*r*r)+'.)';}
+      if(/cylinder/i.test(lower)&&/(volume)/i.test(lower)&&nums.length>=2){const r=_radius();const hm=text.match(/height\s*(?:of\s*)?(-?\d+(?:\.\d+)?)/i);const h=hm?parseFloat(hm[1]):nums.find(n=>n!==r);if(r&&h)return 'Volume of a cylinder = π × radius² × height = π × '+fmtNum(r)+'² × '+fmtNum(h)+' = '+fmtNum(Math.PI*r*r*h)+'.';}
+      if(/triangle/i.test(lower)&&/area/i.test(lower)&&nums.length>=2){const bm=text.match(/base\s*(?:of\s*)?(-?\d+(?:\.\d+)?)/i),hm=text.match(/(?:height|vertical height)\s*(?:of\s*)?(-?\d+(?:\.\d+)?)/i);const b=bm?parseFloat(bm[1]):nums[0],h=hm?parseFloat(hm[1]):nums[1];return 'Area of a triangle = (base × height) ÷ 2 = ('+fmtNum(b)+' × '+fmtNum(h)+') ÷ 2 = '+fmtNum(b*h/2)+'.';}
+      if(/rectangle/i.test(lower)&&nums.length>=2)return 'For a rectangle '+fmtNum(nums[0])+' by '+fmtNum(nums[1])+': area = length × width = '+fmtNum(nums[0]*nums[1])+', perimeter = 2 × (length + width) = '+fmtNum(2*(nums[0]+nums[1]))+'.';
+      if(/\bsquare\b/i.test(lower)&&/area/i.test(lower)&&nums.length)return 'For a square with side '+fmtNum(nums[0])+': area = side × side = '+fmtNum(nums[0]*nums[0])+', perimeter = 4 × side = '+fmtNum(4*nums[0])+'.';
+      if(/(volume|cuboid|\bbox\b|cube)/i.test(lower)&&nums.length){if(/cube/i.test(lower)&&nums.length===1)return 'Volume of a cube = side³ = '+fmtNum(nums[0])+'³ = '+fmtNum(nums[0]*nums[0]*nums[0])+'.';if(nums.length>=3)return 'Volume = length × width × height = '+fmtNum(nums[0])+' × '+fmtNum(nums[1])+' × '+fmtNum(nums[2])+' = '+fmtNum(nums[0]*nums[1]*nums[2])+'.';}
+      const distM=text.match(/(\d+(?:\.\d+)?)\s*(miles?|kilomet(?:er|re)s?|km|met(?:er|re)s?)\b/i);
+      const spdM=text.match(/(\d+(?:\.\d+)?)\s*(mph|km\/h|miles?\s+per\s+hour|kilomet(?:er|re)s?\s+per\s+hour)/i);
+      const timM=text.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?)\b/i);
+      const _toMiles=(v,u)=>/mile/.test(u)?v:/kilomet|km/.test(u)?v/1.60934:v/1609.34;
+      if(distM&&spdM&&/(how long|long.*take|take|travel|journey)/i.test(lower)){const dm2=_toMiles(parseFloat(distM[1]),distM[2].toLowerCase());const sm2=/mph|miles?\s+per/.test(spdM[2].toLowerCase())?parseFloat(spdM[1]):parseFloat(spdM[1])/1.60934;const hrs=dm2/sm2;const hh=Math.floor(hrs),mind=Math.round((hrs-hh)*60);return 'Time = distance ÷ speed = '+fmtNum(dm2)+' miles ÷ '+fmtNum(sm2)+' mph = '+fmtNum(hrs)+' hours'+(mind?' (about '+hh+' hour'+(hh===1?'':'s')+' '+mind+' minutes)':'')+'.';}
+      if(distM&&timM&&/(how fast|average speed|\bspeed\b)/i.test(lower)){const dm2=_toMiles(parseFloat(distM[1]),distM[2].toLowerCase());const th=/min/.test(timM[2].toLowerCase())?parseFloat(timM[1])/60:parseFloat(timM[1]);if(th>0)return 'Average speed = distance ÷ time = '+fmtNum(dm2)+' miles ÷ '+fmtNum(th)+' hours = '+fmtNum(dm2/th)+' mph.';}
+      const _hits=[];for(const mm2 of text.matchAll(/\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?/gi)){const d=parseDateText(mm2[0]);if(d)_hits.push({raw:mm2[0],d})}
+      if(_hits.length>=2&&/(between|how many days|days from|difference)/i.test(lower)){const diff=Math.abs(Math.round((_hits[1].d-_hits[0].d)/86400000));return 'From '+_hits[0].raw+' ('+dayName(_hits[0].d)+') to '+_hits[1].raw+' ('+dayName(_hits[1].d)+') is '+diff+' days.';}
+      const addM=text.match(/(\d+)\s*days?\s+(after|from|before|earlier than|later than)\s+(.+?)\s*\??$/i);
+      if(addM){let base=parseDateText(addM[3]);if(!base&&/today|now/i.test(addM[3])){const now=new Date();base=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()))}if(base){const dir=/before|earlier/.test(addM[2])?-1:1;const nd=new Date(base.getTime()+dir*(+addM[1])*86400000);return addM[1]+' days '+(dir>0?'after ':'before ')+addM[3].trim()+' ('+dayName(base)+') is '+nd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' ('+nd.toISOString().slice(0,10)+').';}}
+      const _toMin=(h,mi,mer)=>{let hh=h;if(mer==='pm'&&hh<12)hh+=12;if(mer==='am'&&hh===12)hh=0;return hh*60+mi};
+      let _ts=[...text.matchAll(/(\d{1,2}):(\d{2})\s*(am|pm)?/gi)].map(x=>({h:+x[1],min:+x[2],mer:(x[3]||'').toLowerCase()}));
+      if(_ts.length<2)_ts=[...text.matchAll(/(\d{1,2})\s*(am|pm)\b/gi)].map(x=>({h:+x[1],min:0,mer:x[2].toLowerCase()}));
+      if(_ts.length>=2&&/(how long|duration|between)/i.test(lower)){const a=_ts[0],b=_ts[1];if(!a.mer&&b.mer)a.mer=b.mer;if(!b.mer&&a.mer)b.mer=a.mer;let diff=_toMin(b.h,b.min,b.mer)-_toMin(a.h,a.min,a.mer);if(diff<0)diff+=720;const hh=Math.floor(diff/60),mind=diff%60;return 'From '+a.h+':'+String(a.min).padStart(2,'0')+(a.mer?' '+a.mer:'')+' to '+b.h+':'+String(b.min).padStart(2,'0')+(b.mer?' '+b.mer:'')+' is '+diff+' minutes ('+hh+' hour'+(hh===1?'':'s')+(mind?' '+mind+' minutes':'')+').';}
+      let sh=text.match(/share\s*[£$€]?\s*(\d+(?:\.\d+)?)\s*(?:in|as|by)?\s*(?:the\s*)?ratio\s*(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)/i);
+      if(sh){const amt=+sh[1],a=+sh[2],b=+sh[3],tot=a+b,unit=amt/tot;return 'Sharing '+fmtNum(amt)+' in ratio '+a+':'+b+' — total parts '+fmtNum(tot)+', each part is '+fmtNum(unit)+'. Shares: '+fmtNum(unit*a)+' and '+fmtNum(unit*b)+' (check: '+fmtNum(unit*a+unit*b)+').';}
+      sh=text.match(/(?:split|divide|share)\s*[£$€]?\s*(\d+(?:\.\d+)?)\s*(?:between|among|by)\s+(\d+)\s*(?:people|ways|friends)?/i);
+      if(sh&&!/ratio/i.test(lower)){const amt=+sh[1],n=+sh[2];if(n>0)return fmtNum(amt)+' split between '+n+' is '+fmtNum(amt/n)+' each (check: '+n+' × '+fmtNum(amt/n)+' = '+fmtNum(amt/n*n)+').';}
+      const pc=text.match(/(?:from\s*)?(\d+(?:\.\d+)?)\s*(?:to|→)\s*(\d+(?:\.\d+)?).{0,40}?(?:percent|percentage)\s+(increase|decrease|change)/i);
+      if(pc){const a=parseFloat(pc[1]),b=parseFloat(pc[2]);if(a!==0){const ch=(b-a)/a*100;return 'Change from '+a+' to '+b+': difference '+fmtNum(b-a)+', percentage change = '+fmtNum(Math.abs(ch))+'% '+(ch>=0?'increase':'decrease')+'.';}}
+      const fac=text.match(/factors?\s+of\s+(\d+)/i);
+      if(fac){const n=+fac[1],fs=[];for(let i=1;i<=n;i++)if(n%i===0)fs.push(i);return 'Factors of '+n+': '+fs.join(', ')+' ('+fs.length+' factors). Factor pairs: '+fs.filter(f=>f<=Math.sqrt(n)).map(f=>f+'×'+(n/f)).join(', ')+'.';}
+      const mul=text.match(/multiples?\s+of\s+(\d+)(?:\s+(?:up to|to)\s+(\d+))?/i);
+      if(mul){const n=+mul[1],up=mul[2]?+mul[2]:n*10,arr=[];for(let i=n;i<=up;i+=n)arr.push(i);return 'Multiples of '+n+(mul[2]?' up to '+up:'')+': '+arr.slice(0,30).join(', ')+'.';}
+      const pr=text.match(/primes?\s+(?:numbers?\s+)?between\s+(\d+)\s+and\s+(\d+)/i);
+      if(pr){const a=+pr[1],b=+pr[2],arr=[];for(let n2=Math.max(2,a);n2<=b;n2++){let isp=true;for(let d=2;d*d<=n2;d++)if(n2%d===0){isp=false;break}if(isp)arr.push(n2)}return 'Prime numbers between '+a+' and '+b+': '+arr.join(', ')+'.';}
+      const tt=text.match(/^(\d+)\s*(?:times table|multiplication table)\b/i);
+      if(tt){const n=+tt[1];return 'The '+n+' times table:\n'+Array.from({length:12},(_,i)=>n+' × '+(i+1)+' = '+n*(i+1)).join('\n');}
+      const agm=text.match(/how old (?:will|would) i be in\s+(\d{4})/i);
+      if(agm){const curAge=mem.age||((text.match(/\bi am\s+(\d{1,3})\b/i)||[])[1]?+(text.match(/\bi am\s+(\d{1,3})\b/i)[1]):null);if(curAge!==null&&curAge!==undefined)return 'If you are '+curAge+' now ('+new Date().getFullYear()+'), you will be '+(curAge+(+agm[1]-new Date().getFullYear()))+' in '+agm[1]+' (about — birthdays move it by a year either way).';return 'Tell me your age first — say "I am 12 years old" — then ask again and I will work it out.';}
+    }
+
     // plain maths
     {
       const mathText=text.replace(/^(what(?:['\u2019]s| is)|calculate|compute|solve|work out)\b/i,'').trim();
@@ -428,16 +593,39 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
       return 'I only know a few '+lang+' words on this device: '+Object.entries(table).map(([k,v])=>k+' = '+v).join(', ')+'.';
     }
 
-    // quizzes
-    m=text.match(/\b(?:quiz|test) me on\s+(.+?)\??$/i);
-    if(m){
-      const entry=kbFor(m[1]);
-      if(entry){
-        lastTopic=entry[1];
-        const ss=sentences(entry[3]).slice(0,3);
-        return 'Quiz time on '+entry[1]+' \u2014 true or false?\n\n'+ss.map((s,i)=>(i+1)+') '+s).join('\n')+'\n\nAnswer in your own words, then ask "explain '+entry[1]+' in detail" to check. No peeking at the explanation above!';
+    // quizzes (real questions, graded next turn)
+    const QUIZS=[
+      {t:'gravity',re:/gravit|pull/i,st:'Gravity pulls objects toward each other.',a:true,kw:['pull','toward'],ex:'True — gravity is a pulling force between objects, and Earth’s strong pull is why things fall down.'},
+      {t:'photosynthesis',re:/photo|plant/i,st:'Plants release oxygen during photosynthesis.',a:true,kw:['oxygen','release'],ex:'True — plants take in carbon dioxide and release oxygen while making sugar from sunlight.'},
+      {t:'the Moon',re:/moon|lunar/i,st:'The Moon makes its own light, like the Sun.',a:false,kw:['reflect','sunlight','own light'],ex:'False — the Moon makes no light of its own. It shines by reflecting sunlight, like a mirror in space.'},
+      {t:'the solar system',re:/solar|planet/i,st:'Earth is the third planet from the Sun.',a:true,kw:['third'],ex:'True — the order is Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.'},
+      {t:'the water cycle',re:/water cycle|evapor|rain/i,st:'In the water cycle, liquid water turns into invisible vapour first.',a:true,kw:['vapour','evapor'],ex:'True — evaporation turns liquid water into water vapour, which rises, cools, condenses into clouds and falls as rain.'},
+      {t:'magnets',re:/magnet/i,st:'The same poles of two magnets attract each other.',a:false,kw:['opposite','same poles','push'],ex:'False — opposite poles attract, but the same poles push each other apart.'},
+      {t:'the heart and blood',re:/heart|blood/i,st:'Your heart pumps blood around your whole body.',a:true,kw:['pump','blood'],ex:'True — your heart is a pump pushing blood through arteries, tiny vessels and veins in a loop.'},
+      {t:'electricity',re:/electric|circuit|current/i,st:'Electricity can flow round a circuit with a gap in it.',a:false,kw:['complete','loop','gap','broken'],ex:'False — current needs a complete loop. A gap (like an open switch) stops the flow.'},
+      {t:'volcanoes',re:/volcano|lava|magma/i,st:'Melted rock underground is called lava.',a:false,kw:['magma','underground','surface'],ex:'False — underground it is magma; only once it erupts onto the surface is it called lava.'},
+      {t:'fractions, decimals and percents',re:/fraction|decimal|percent/i,st:'In a fraction, the bottom number is called the denominator.',a:true,kw:['denominator','bottom'],ex:'True — the bottom number (denominator) says how many equal parts the whole was cut into.'},
+      {t:'black holes',re:/black hole/i,st:'Not even light can escape from inside a black hole.',a:true,kw:['light','escape'],ex:'True — a black hole’s gravity is so strong that not even light, the fastest thing there is, can escape from inside its boundary.'},
+      {t:'cells and microbes',re:/cell|microbe|bacter|virus/i,st:'Viruses are made of cells, just like bacteria.',a:false,kw:['not made','no cells','inside a living cell'],ex:'False — bacteria are single-celled living things, but viruses have no cells and must get inside a living cell to copy themselves.'},
+      {t:'coding basics',re:/code|coding|program|loop/i,st:'A loop repeats the same instructions while a condition stays true.',a:true,kw:['repeat','loop'],ex:'True — loops repeat instructions so the computer does the boring repetitions for you.'},
+      {t:'the internet',re:/internet|online|packet/i,st:'Messages online are broken into small chunks called packets.',a:true,kw:['packet','chunk'],ex:'True — data is chopped into packets, sent across the network and reassembled in order at the other end.'},
+      {t:'the seasons',re:/season|tilt|axis/i,st:'We have summer because Earth is closer to the Sun then.',a:false,kw:['tilt','axis'],ex:'False — seasons come from Earth’s tilted axis, not distance. Earth is actually near its closest to the Sun in January.'},
+      {t:'weather vs climate',re:/weather|climate/i,st:'Weather and climate are the same thing.',a:false,kw:['years','average','pattern','many years'],ex:'False — weather is the air’s behaviour over hours or days; climate is the usual pattern over many years.'},
+      {t:'immune system and vaccines',re:/immune|vaccin/i,st:'After fighting an infection, your immune system remembers the germ.',a:true,kw:['remember','memory'],ex:'True — immune memory is why you usually catch chickenpox only once, and how vaccines train you safely.'}
+    ];
+    {
+      const qm=text.match(/\b(?:quiz|test)(?:\s+me)?(?:\s+on\s+(.+?))?\s*\??$/i);
+      if(qm||/^quiz me again\b/i.test(lower)){
+        const topicText=(qm&&qm[1]?qm[1].trim():'')||lastTopic||'';
+        const entry=topicText?kbFor(topicText):null;
+        let pool=entry?QUIZS.filter(q=>q.re.test(entry[1])||q.re.test(topicText)):QUIZS.filter(q=>q.re.test(topicText));
+        if(topicText&&!entry&&!pool.length){lastTopic=topicText;return daysStudyPlan(topicText,'')+'\n\n(When you have notes on '+topicText+', paste them below and I can quiz you from the real text.)';}
+        if(!pool.length)pool=QUIZS;
+        const pick=pool[history.length%pool.length];
+        pendingQuiz={answer:pick.a,keywords:pick.kw,explain:pick.ex,topic:pick.t};
+        lastTopic=entry?entry[1]:pick.t;
+        return 'Quiz time — true or false?\n\n“'+pick.st+'”\n\nReply true or false (or explain in your own words) and I will tell you if you got it right — honestly, no peeking at the answer!';
       }
-      return daysStudyPlan(topicOf(m[1]),'');
     }
 
     // compare two known topics
@@ -468,12 +656,116 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     m=text.match(/\b(?:draft|write)(?: a| an)? (?:message|text|email|note)?\s*(?:saying|that)?[:\uFF1A]?\s+(.+)/i);
     if(m&&/\b(draft a message|write a message|message saying|email saying|draft an email)\b/i.test(lower)){lastResult=toolReply('draft',m[1].trim());return lastResult}
 
+    // smarter everyday handlers (before generic explain)
+    {
+      const CAPITALS={france:'Paris',spain:'Madrid',germany:'Berlin',italy:'Rome',portugal:'Lisbon',ireland:'Dublin','united kingdom':'London',britain:'London',england:'London (UK Parliament sits in London)',netherlands:'Amsterdam',belgium:'Brussels',switzerland:'Bern (de facto)',austria:'Vienna',poland:'Warsaw',czechia:'Prague','czech republic':'Prague',slovakia:'Bratislava',hungary:'Budapest',greece:'Athens',turkey:'Ankara','türkiye':'Ankara',egypt:'Cairo',kenya:'Nairobi',nigeria:'Abuja','south africa':'Pretoria (administrative capital)',morocco:'Rabat',algeria:'Algiers',india:'New Delhi',pakistan:'Islamabad',bangladesh:'Dhaka',china:'Beijing',japan:'Tokyo','south korea':'Seoul',thailand:'Bangkok',vietnam:'Hanoi',indonesia:'Jakarta',malaysia:'Kuala Lumpur',singapore:'Singapore',australia:'Canberra','new zealand':'Wellington',canada:'Ottawa','united states':'Washington, D.C.',usa:'Washington, D.C.',america:'Washington, D.C.',mexico:'Mexico City',brazil:'Brasília',argentina:'Buenos Aires',chile:'Santiago',peru:'Lima',colombia:'Bogotá',russia:'Moscow',ukraine:'Kyiv',sweden:'Stockholm',norway:'Oslo',denmark:'Copenhagen',finland:'Helsinki',iceland:'Reykjavik',estonia:'Tallinn',latvia:'Riga',lithuania:'Vilnius',romania:'Bucharest',bulgaria:'Sofia',croatia:'Zagreb',serbia:'Belgrade',iran:'Tehran',iraq:'Baghdad','saudi arabia':'Riyadh','united arab emirates':'Abu Dhabi',qatar:'Doha',nepal:'Kathmandu',philippines:'Manila',mongolia:'Ulaanbaatar',wales:'Cardiff',scotland:'Edinburgh','northern ireland':'Belfast'};
+      const EL={hydrogen:['H',1],helium:['He',2],lithium:['Li',3],beryllium:['Be',4],boron:['B',5],carbon:['C',6],nitrogen:['N',7],oxygen:['O',8],fluorine:['F',9],neon:['Ne',10],sodium:['Na',11],magnesium:['Mg',12],aluminium:['Al',13],aluminum:['Al',13],silicon:['Si',14],phosphorus:['P',15],sulfur:['S',16],sulphur:['S',16],chlorine:['Cl',17],argon:['Ar',18],potassium:['K',19],calcium:['Ca',20],iron:['Fe',26],copper:['Cu',29],zinc:['Zn',30],silver:['Ag',47],tin:['Sn',50],iodine:['I',53],gold:['Au',79],mercury:['Hg',80],lead:['Pb',82]};
+      const EXAMPLES={'photosynthesis':'A leaf is like a tiny solar-powered kitchen: sunlight is the electricity, water and carbon dioxide are the ingredients, and sugar is the meal it cooks.','gravity':'Drop a ball and Earth pulls it down; the Moon is falling toward Earth so fast sideways that it keeps missing, which is why it circles us.','the Moon':'The Moon is like a mirror in space — it shines by reflecting sunlight, and we see different slices of its lit half as it orbits.','fractions, decimals and percents':'Cut a pizza into 4 equal slices and eat 1: you had 1/4 of the pizza, which is 0.25, which is 25%.','electricity':'A torch circuit is a loop: battery pushes, wires carry, bulb lights. Break the loop anywhere (switch off) and the flow stops.','magnets':'Fridge magnets stick because iron in the fridge door is attracted to the magnet’s poles — try flipping one magnet and the same poles push apart.','the water cycle':'A puddle on a sunny day shrinks as water evaporates into invisible vapour, cools high up, and one day falls back as rain.','volcanoes':'Shake a fizzy drink bottle hard and open it: the pressure blasts foam out — magma does the same, with melted rock instead of bubbles.','the solar system':'Imagine the Sun as a lamp in the middle of a huge roundabout: eight planets are cars going round it, Mercury nearest and fastest, Neptune farthest and slowest.','black holes':'It is like a drain so powerful that even the fastest swimmer (light) cannot escape once pulled over the edge.','the internet':'Sending a message online is like posting a parcel chopped into numbered pieces: the pieces travel different routes and get reassembled in order at the other end.','digestion':'Your digestive system is like a long factory line: teeth chop, stomach melts, and the small intestine is the loading bay where useful nutrients are picked up into the blood.','the heart and blood':'Your heart is a pump with two sides working non-stop: one side sends blood to the lungs to pick up oxygen, the other pumps it all round your body.','why the sky is blue':'Shine a torch through dusty air on a dark night: the beam looks bluish-white because dust scatters the light — air molecules scatter sunlight the same way, all over the sky.','floating and buoyancy':'A huge steel ship floats for the same reason a hollow metal bowl floats in a sink: its shape pushes aside a weight of water equal to itself.','how planes fly':'Hold your hand flat out of a moving car window and tilt it: the air pushes your hand up. A plane’s wings are fixed versions of that tilted hand.','DNA genes and chromosomes':'DNA is like a recipe book copied into every cell: genes are individual recipes, and your body reads different ones in different cells — hair cells follow hair recipes, eye cells follow eye recipes.','atoms molecules and elements':'Atoms are like LEGO bricks: elements are the different brick types (oxygen, carbon, iron), and molecules are models built by snapping bricks together, like water made of two hydrogen bricks and one oxygen brick.','immune system and vaccines':'Your immune system is a security team that learns mugshots: after meeting a germ once it recognises it forever. A vaccine shows it a harmless photo of the germ so it is ready early.','coding basics':'Writing code is like giving a robot recipe instructions: precise steps (algorithm), ingredient boxes that can change (variables), and a repeat button (loop).'};
+      if(/\b(give me an example|example please|for example|an example)\b/i.test(lower)){
+        const en=lastTopic?kbFor(lastTopic):null;
+        if(en){lastTopic=en[1];return 'Example for '+en[1]+': '+(EXAMPLES[en[1]]||('Think of it like this: '+sentences(en[3])[0]))+'\n\nWant another angle? Say "explain '+en[1]+' simply".';}
+        if(src&&src.length>=20)return 'Example from your text: '+sentences(src)[0];
+        return 'Example of what exactly? Ask me about a topic first (like "explain gravity"), then say "give me an example".';
+      }
+      if(/\b(make it longer|continue the story|continue that|keep going)\b/i.test(lower)&&lastAssistantText&&/(story|poem|once|adventure|morning)/i.test(lastAssistantText)){
+        const t=lastTopic||'the adventure';
+        return 'Continuing the story of '+t+':\n\nBy the next morning, everything had changed again. A small clue that looked unimportant the day before suddenly mattered, and bravery was needed more than cleverness. Just when things seemed impossible, help arrived from an unexpected friend — and the ending, when it came, felt earned rather than lucky.\n\nWant a different ending? Tell me what should happen, or say "make it shorter".';
+      }
+      const corr=text.match(/(?:correct|fix|improve)(?:\s+(?:this|the following|my))?(?:\s+(?:sentence|text|writing|grammar))?\s*[:\-–]\s+(.{8,})/is);
+      if(corr&&!/code|script|\bprogram\b/i.test(corr[1]))return 'Corrected version:\n\n'+improve(corr[1].trim())+'\n\n(That is tidy-up fixing — check the meaning still sounds like you.)';
+      if(/\bhow many words\b/i.test(lower)){const body=src&&/that|this|text|paste|it\b/i.test(lower)?src:text;const wc=body.trim().split(/\s+/).filter(Boolean).length;const mins=Math.max(1,Math.round(wc/200));return 'That is '+wc+' words — about '+mins+' minute'+(mins===1?'':'s')+' to read aloud at a chatting pace (roughly 200 words a minute).';}
+      const sp=text.match(/how do you spell\s+([a-z][a-z'-]{1,30})|\bspell\s+([a-z][a-z'-]{1,30})\b/i);
+      if(sp){const w=(sp[1]||sp[2]).toLowerCase();return 'Spelling of "'+w+'": '+w.split('').join('-').toUpperCase()+'. ('+w.split('').join(', ')+')';}
+      if(/\b(convert|change|exchange)\b/i.test(lower)&&/(£|\$|€|pounds?|dollars?|euros?|gbp|usd|eur)/i.test(lower)){
+        const amtM=text.match(/(?:[£$€]|pounds?|dollars?|euros?|gbp|usd|eur)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:pounds?|dollars?|euros?|gbp|usd|eur)\b/i);
+        const rateM=text.match(/\bat\s+(?:a\s+)?(?:rate\s+of\s+)?(\d+(?:\.\d+)?)/i);
+        const fromPounds=/£|pounds?|gbp/i.test(text)&&!/dollars?|usd/i.test(text.split(/to|in|into/)[0]);
+        const toPounds=/dollars?|usd|euros?|eur/i.test(text)&&/pounds?|gbp|£/i.test(text.match(/(?:to|in|into|as)\s+.*$/i)?.[0]||'');
+        if(amtM&&rateM){const amt=parseFloat(amtM[1]||amtM[2]),rate=parseFloat(rateM[1]);if(rate>0){if(/dollars?\s+per\s+pound|usd\s+per\s+gbp|euros?\s+per\s+pound/i.test(lower)||(fromPounds&&/dollars?|euros?/i.test(lower)))return amt+' pounds at '+rate+' (foreign money per pound) = '+fmtNum(amt*rate)+'. (I used the rate you gave me — exchange rates change, so double-check for real money.)';if(toPounds)return amt+' at '+rate+' (treating the rate as foreign money per pound) = '+fmtNum(amt/rate)+' pounds. (I used the rate you gave me — exchange rates change.)';return amt+' × '+rate+' = '+fmtNum(amt*rate)+'. (I used the rate you gave me — say which money is which if that direction looks wrong.)';}}
+        return 'I do not have live exchange rates on this device, so I will not guess a money conversion. The formula is: amount × rate = converted amount (for example £50 × 1.27 dollars-per-pound ≈ $63.50). Tell me a rate like "convert £50 to dollars at 1.27" and I will calculate it exactly.';
+      }
+      const revCap=text.match(/^([a-z][a-z\s'-]{1,30}?)\s+is the capital(?:\s+city)?\s*\??$/i);
+      if(revCap){const city=revCap[1].trim().toLowerCase();const hit=Object.entries(CAPITALS).find(([k,v])=>v.toLowerCase()===city||v.toLowerCase().startsWith(city+' ('));if(hit)return city.charAt(0).toUpperCase()+city.slice(1)+' is the capital of '+hit[0].split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')+'.';}
+      const capM=text.match(/capital(?:\s+city)?\s+of\s+(.+?)\s*(?:\?|please)?\s*$/i);
+      if(capM){const country=capM[1].trim().toLowerCase().replace(/^(?:the\s+)/,'');const pretty=country.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');if(CAPITALS[country])return 'The capital of '+pretty+' is '+CAPITALS[country]+'.';return 'I do not have the capital of "'+pretty+'" stored on this device, so I will not guess. I know capitals for many countries — try "What is the capital of France?" — or check a map or atlas for this one.';}
+      const elM=text.match(/(?:chemical\s+)?symbol\s+(?:for|of)\s+([a-z]+)/i)||text.match(/atomic number\s+of\s+([a-z]+)/i);
+      if(elM){const n=elM[1].toLowerCase();if(EL[n])return 'The chemical symbol for '+n+' is '+EL[n][0]+' (atomic number '+EL[n][1]+').';}
+      const elR=text.match(/\bwhat (?:is|does)\s+([A-Z][a-z]?)\s+(?:mean|stand for)/)||text.match(/\belement\s+([A-Z][a-z]?)\b/);
+      if(elR){const sym=elR[1];const hit=Object.entries(EL).find(([,v])=>v[0]===sym);if(hit)return sym+' is the chemical symbol for '+hit[0]+' (atomic number '+hit[1][1]+').';}
+      const PLANETS=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+      if(/how many planets|planets are there/i.test(lower))return 'There are eight planets in our solar system, in order from the Sun: '+PLANETS.join(', ')+'.';
+      const ordM=text.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth)\s+planet\b/i);
+      if(ordM){const ord={first:0,second:1,third:2,fourth:3,fifth:4,sixth:5,seventh:6,eighth:7};return 'The '+ordM[1].toLowerCase()+' planet from the Sun is '+PLANETS[ord[ordM[1].toLowerCase()]]+' (order: '+PLANETS.join(', ')+').';}
+      if(/largest planet/i.test(lower))return 'Jupiter is the largest planet — so big that about 1,300 Earths could fit inside it. It is a gas giant with a giant storm called the Great Red Spot that has raged for centuries.';
+      if(/closest planet to (?:the )?sun|nearest planet to (?:the )?sun/i.test(lower))return 'Mercury is closest to the Sun — and fastest, racing round it in just 88 days. Being close makes its daytime side scorching, but with almost no air to hold heat, its night side freezes.';
+      if(/red planet/i.test(lower))return 'Mars is called the red planet because its surface dust is full of rusty iron, giving it an orange-red colour. It has the biggest volcano in the solar system, Olympus Mons.';
+      const monM=text.match(/how many days (?:are there )?in\s+(January|February|March|April|May|June|July|August|September|October|November|December)/i);
+      if(monM){const days={January:31,February:28,March:31,April:30,May:31,June:30,July:31,August:31,September:30,October:31,November:30,December:31};const mn=monM[1].charAt(0).toUpperCase()+monM[1].slice(1).toLowerCase();if(mn==='February'){const y=new Date().getFullYear();const leap=(y%4===0&&(y%100!==0||y%400===0));return 'February has '+(leap?29:28)+' days in '+y+(leap?' — '+y+' is a leap year.':' — '+y+' is not a leap year.')+' Leap years (every 4 years, with century rules) add 29 February so the calendar stays in step with the seasons.';}return mn+' has '+days[mn]+' days. (Mnemonic: knuckles for long months — July and August both have 31.)';}
+      if(/how\s+(?:do|can|to)\b/i.test(lower)){
+        const goal=text.replace(/^\s*how\s+(?:do|can|to)\s+(?:i\s+)?/i,'').replace(/\?$/,'').trim();
+        if(/(gallery|store|files|planner|budget|games|media|settings|email|publish|builder|ⓩcode|code studio)/i.test(goal)&&/(open|find|where|use|access)/i.test(goal))return 'That lives inside ⓩTECHNOLOGIES OS — open the OS from the link at the top of this page, then tap the app (Gallery, Store, Files, Planner, Budget, Games, Media, Settings, Email preview, Publish) or open ⓩAI Builder / ⓩcode. Everything is in the OS editions, not on the company website.';
+        if(/revise|study|learn|prepare.*(?:test|exam)/i.test(lower)){const topic=goal.replace(/^(?:revise|study|learn|prepare)\s+(?:for\s+)?/i,'').trim()||'your topic';const when=(text.match(/\b(?:on\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|tomorrow|next week)\b/i)||[])[0]||'';lastTopic=topic;return daysStudyPlan(topic,when);}
+        if(/tie.*shoe|shoelace|laces/i.test(lower))return 'Tying shoes:\n\n1) Cross the laces and pull tight — that starting knot is the base.\n2) Make a loop (like a bunny ear) with each lace and hold them up.\n3) Cross the loops over, tuck one under the other, and pull tight.\n4) Wiggle until both loops look even.\n\nSlow and smooth wins — practise on a spare shoe first.';
+        if(/pancake/i.test(lower))return 'Simple pancakes (about 8):\n\n1) Whisk 200g flour, 2 eggs and 300ml milk with a pinch of salt into a smooth batter. Let it rest 10 minutes.\n2) Heat a non-stick pan with a little butter, pour a ladle of batter and swirl it thin.\n3) Cook about 1 minute until bubbles appear, flip, and cook 30 seconds more.\n4) Keep warm and repeat. Serve with lemon and sugar, berries or syrup.\n\nAsk a grown-up to help with the hot pan.';
+        if(/omelette|omlette/i.test(lower))return 'Simple omelette:\n\n1) Whisk 2–3 eggs with a pinch of salt until the yolks disappear. Cut fillings small (cheese, tomato, ham).\n2) Heat butter in a non-stick pan on medium, pour the eggs in and swirl to cover the base.\n3) As edges set, gently push them to the centre letting runny egg fill the gaps.\n4) When nearly set, add fillings to one half, fold, slide onto a plate and rest 1 minute.\n\nAsk a grown-up to help with the hot pan.';
+        if(/draw|paint|sketch/i.test(lower)){const subj=(goal.match(/(?:draw|paint|sketch)\s+(?:a\s+|an\s+|me\s+)?(.+)/i)||[])[1]||'your picture';if(/cat/i.test(lower))return 'Drawing a cat:\n\n1) Draw a big oval for the body and a circle for the head overlapping it.\n2) Add two triangles for ears on top of the head, and a small curve for the tail.\n3) Sketch face details lightly: two eyes, tiny nose, whiskers. Erase guide lines.\n4) Darken the final outline, add fur lines and shading last.\n\nCompare your cat with a photo — the shapes you drew first are the secret.';return 'Drawing '+subj+':\n\n1) Squint at your subject and draw the biggest simple shape first (circle, oval, rectangle) — no details yet.\n2) Add medium shapes, checking their size against the first shape.\n3) Add details and erase guide lines.\n4) Darken final lines, then shading last.\n\nSmall, light lines you can fix beat one bold wrong line.';}
+        if(/save money|spend less|stop spending/i.test(lower))return 'Saving money without misery:\n\n1) Write down everything you spend for one week — no judging, just facts.\n2) Circle the wants you could swap cheaper (drinks, snacks, duplicates) — keep the joys, cut the autopilot.\n3) Set one tiny target (for example save £2 a week) and move it to a separate place the moment you get money.\n4) Review next week: what worked, what was pain? Adjust, do not quit.\n\nWant help with the numbers? Tell me the amounts and I will sort them (paste into "Understand a text" and tap "Pull out dates & money").';
+        if(/safe online|stay safe|protect.*password/i.test(lower))return 'Staying safe online:\n\n1) Passwords are secret forever — real companies and even friends never need yours. Never share codes either.\n2) Keep profiles private and think before posting anything you would not want on a billboard.\n3) Do not accept friend requests, gifts or meetings from people you only know online.\n4) If a message pressures you, threatens you or asks for secrecy, stop and tell a trusted adult straight away — you will not be in trouble for telling.';
+        if(/(game|app|website|web page)/i.test(lower)&&(/(make|build|create|code)/i.test(lower))){return 'Making a '+(lower.match(/game|app|website/)||['thing'])[0]+' in ⓩTECHNOLOGIES OS:\n\n1) Say the idea in one sentence: what does it do, and for whom?\n2) Open ⓩAI Builder in the OS and describe your idea — you get a working starter.\n3) Open it in ⓩcode to edit for real: insert files, use Find & Replace on your code, add your own bits.\n4) Preview it, fix one thing at a time, then use Publish in the OS to share it.\n\nTell me your one-sentence idea and I will turn it into a first-step plan.';}
+        const kbHit=kbFor(goal)||kbFor(text);
+        if(kbHit){lastTopic=kbHit[1];return 'Here is how that works ('+kbHit[1]+'):\n\n'+kbHit[3]+'\n\nWant it simpler? Say "explain '+kbHit[1]+' simply", or ask me for an example.';}
+        if(/essay|write|story|paragraph/i.test(lower))return 'Writing well, step by step:\n\n1) Point first: say the main idea in one clear sentence.\n2) Plan 3 supporting points or moments, in order.\n3) Draft fast and messy — better to have something to fix.\n4) Read aloud: fix confusing sentences, then polish the opening and ending.\n\nPaste a draft in "Understand a text" and tap "Improve writing" if you want it tidied.';
+        if(/fit|exercise|run|workout|sport/i.test(lower))return 'Getting fitter, sustainably:\n\n1) Choose movement you actually enjoy — walking, cycling, dancing, football, swimming.\n2) Start with 10 minutes, most days. Short and done beats long and avoided.\n3) Warm up gently, work steadily, cool down and stretch.\n4) Track it simply: say "add a task to walk for 10 minutes" and build the streak week by week.\n\nThis is general information, not medical advice — stop if something hurts and talk to an adult.';
+        if(/cook|bake|recipe|food|dinner/i.test(lower))return 'Cooking "' +goal+'":\n\n1) Read the recipe all the way through before touching anything.\n2) Get every ingredient and tool out first (chefs call this mise en place) so nothing is a mid-cook surprise.\n3) Follow steps in order, tasting and adjusting salt and heat as you go.\n4) Rest, plate up, and note one thing to improve next time — that note is how cooks get good.\n\nTell me the dish and what you have in the cupboard and I will help you plan it. Ask a grown-up for help with sharp knives and hot pans.';
+        return 'Here is a practical way to "'+goal+'":\n\n1) Write the finish line: what does "done" look like?\n2) Break it into small steps and put the smallest useful first step at the top.\n3) Gather only what step 1 needs, and do that step today.\n4) Test the result, fix the first problem you find, then keep going step by step.\n\nPast your notes or starting text in "Understand a text" below and I will work on the real thing — or say "make tasks from that" after a plan and I will save your steps to Tasks.';
+      }
+      const em4=text.match(/\b(?:write|draft)\s+(?:a|an|me\s+a|me\s+an)?\s*(?:email|letter|message|note)\b/i);
+      if(em4||/\b(?:email|letter)\s+(?:my\s+|the\s+)?(?:teacher|boss|manager|headteacher|friend)\b/i.test(lower)){
+        const whoM=text.match(/\bto\s+(?:my\s+|the\s+)?(teacher|boss|manager|headteacher|friend|sir|madam|miss)\b/i);
+        const who=whoM?whoM[1].toLowerCase():'';
+        const reasonM=text.match(/(?:saying|say|that|because)\s+(.+?)\s*\??$/i);
+        const reason=reasonM?reasonM[1].trim().replace(/\.$/,''):'';
+        const greet=/friend/.test(who)?'Hi there,':(/teacher|headteacher/.test(who)?'Dear Sir or Madam,':(/boss|manager|sir|madam|miss/.test(who)?'Dear '+who.charAt(0).toUpperCase()+who.slice(1)+',':'Hello,'));
+        let subject='Message',body='';
+        if(/sorry|apolog|missed|late/i.test(lower)){subject='Sorry';body='I am sorry about '+(reason||'what happened')+'. I understand it caused inconvenience and I will make sure it does not happen again. Please let me know if there is anything I can do to put it right.';}
+        else if(/thank/i.test(lower)){subject='Thank you';body='Thank you for '+(reason||'your help')+'. I really appreciate it and it made a real difference.';}
+        else if(/ill|sick|absent|unwell|could not come|was ill/i.test(lower)&&/more time|extension|homework|deadline|hand in/i.test(lower)){subject='Request for more time';body='I was ill and have not been able to finish my homework properly. Please could I have a little more time to hand it in? I have started the work and will catch up as soon as I can. Thank you for understanding.';}
+        else if(/more time|extension|deadline|hand it in|hand in/i.test(lower)){subject='Request for more time';body='Please could I have a little more time to finish this? '+(reason?('I wanted to explain: '+reason+'. '):'')+'I have made a start and will hand it in by the new date we agree. Thank you for understanding.';}
+        else if(/party|invite|come to/i.test(lower)){subject='Invitation';body='I would love it if you could come. '+(reason?reason.charAt(0).toUpperCase()+reason.slice(1)+'. ':'There will be games, food and music. ')+'Please let me know if you can make it — hope you can join us!';}
+        else{subject='Hello';body=(reason?reason.charAt(0).toUpperCase()+reason.slice(1)+'. ':'')+'Please let me know what you think, and I can explain more if that helps.';}
+        const sign=name?('Kind regards,\n'+name):'Kind regards,\n[your name]';
+        return 'Here is a draft (edit it in your own words before sending):\n\nSubject: '+subject+'\n\n'+greet+'\n\n'+body+'\n\n'+sign+(name?'':'\n\nTip: replace [your name] — or tell me "my name is …" and I will fill it in next time.');
+      }
+      const sm=text.match(/\b(?:write|make|tell me)(?:\s+a|\s+an)?\s+(?:short\s+|little\s+|funny\s+)?(story|poem|tale)\b(?:\s+(?:about|for|called|titled)\s+(.+?))?\s*\??$/i);
+      if(sm){
+        const isPoem=sm[1].toLowerCase()==='poem';
+        const topic=((sm[2]||'a small adventure').trim().replace(/\.$/,'').slice(0,90))||'a small adventure';
+        lastTopic=topic;
+        const hero=(name?name.split(/\s+/)[0]:'Milo');
+        let place='a quiet little town';
+        if(/dragon|knight|castle|wizard|magic|kingdom|fairy/.test(lower))place='a kingdom of misty hills and old castles';
+        else if(/sea|ocean|boat|pirate|island|beach/.test(lower))place='a fishing village beside a sparkling sea';
+        else if(/space|rocket|planet|moon|star|alien/.test(lower))place='a sleepy village under a sky full of stars';
+        else if(/forest|tree|animal|wolf|fox|bear/.test(lower))place='the edge of a deep, whispering forest';
+        else if(/school/.test(lower))place='a small school at the start of term';
+        if(isPoem)return 'Here is a short poem about '+topic+':\n\nIn '+place+', where the morning light\nturns every raindrop bright,\n'+hero+' found '+topic+' waiting there,\na small and wonderful surprise.\n\nIt whispered hopes and hummed a tune\nbeneath the sun and silver moon;\nand '+hero+' smiled, for now they knew\nthe magic had been waiting — just for you.\n\nWant a longer one? Say "make it longer" — or ask for a story version.';
+        return 'Here is a short story about '+topic+':\n\nOne bright morning in '+place+', '+hero+' woke up thinking it would be an ordinary day. Then something about '+topic+' caught their eye — small at first and easy to miss, but impossible to ignore once noticed.\n\n'+hero+' followed the clue through busy streets and quiet corners, solving one small puzzle after another. Halfway there, a friendly stranger offered help — but asked for something brave in return. '+hero+' took a deep breath and agreed.\n\nBy sunset, the secret of '+topic+' was solved, and '+place+' felt a little more magical than before. "Maybe ordinary days are just adventures in disguise," '+hero+' said, smiling all the way home.\n\nWant more? Say "make it longer" — or tell me what happens next.';
+      }
+    }
+
     // how are you / who are you already handled; OS self-knowledge next
     for(const [re,ans] of SELF){ if(re.test(text)) return ans; }
 
     // word meanings
     m=text.match(/(?:what does|what\u2019s|meaning of|define)\s+(?:an?\s+)?([a-z][a-z'-]{2,})\s+(?:mean\b.*)?\??$/i);
     if(m&&GLOSSARY[m[1].toLowerCase()]) return '"'+m[1]+'" means: '+GLOSSARY[m[1].toLowerCase()]+'.';
+
+    { // direct knowledge lookup for why/how questions the explain phrasing misses
+      if(/\b(why|explain|describe|define|what is|what's|how does|how do|tell me)\b/i.test(lower)){
+        const en2=kbFor(text);
+        if(en2){lastTopic=en2[1]; if(/\b(simply|simple|kid|10 year)\b/i.test(lower))return 'Simply put ('+en2[1]+'): '+en2[2]+'\n\n'+sentences(en2[3])[0]; return en2[1].charAt(0).toUpperCase()+en2[1].slice(1)+': '+en2[3]+'\n\nWant an example? Say "give me an example".';}
+      }
+    }
 
     // explain a topic (with typo tolerance via kbFor)
     const em=text.match(/\b(?:explain|describe|define|teach me about|tell me about|what is|how does|how do|what\u2019s|whats)\b\s+(.+?)\??$/i);
@@ -493,7 +785,9 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
       }
       const terms=keyTerms(topic).join(', ');
       lastTopic=topic;
-      return 'Let\u2019s think about "'+topic+'" step by step.\n\n1) Start with a simple definition sentence: what is it, in your own words?\n2) Break it into parts \u2014 what it is, how it works, and why it matters.'+(terms?'\nKey words in your topic: '+terms+'.':'')+'\n3) Add one real example, then finish with a one-sentence summary.\n\nHonest note: I do not have a ready-made fact about "'+topic+'" stored on this device, so check your book or class notes for the exact wording. Want a study plan? Say "make a study plan for '+topic+'". Paste your notes below and I will summarise them.';
+      const guide=/cell|atom|energy|planet|volcano|electric|magnet|force|evol|species|organ|plant|animal|body|blood|brain|disease|germ|climate|weather|rock|earth|moon|sun|space|bacter|virus/i.test(topic)?'For a science topic, your book or notes will have: (1) a definition sentence, (2) how it works step by step, (3) an example, and (4) the exact key words.':'For this topic, your book or notes will have the exact wording — look for a definition first, then why it happens, then an example.';
+      return 'Let’s think about "'+topic+'" properly.\n\nHonest note first: I do not have a ready-made fact about "'+topic+'" stored on this device, so I will not guess facts and pretend I know. '+guide+(terms?'\nKey words in your topic: '+terms+'.':'')+'\nFinish with a one-sentence summary in your own words — that is usually the exact sentence tests are looking for.\n\nHere is what I can do right now:\n- Paste your notes or book text in "Understand a text" below and tap Summarise or Explain simply — then I work on the real thing, not a guess.\n- Say "make a study plan for '+topic+'" or "quiz me on '+topic+'" and I will build the learning around it.\n- Ask a narrower piece (a definition, a cause, an example) and I may know that exact piece.';
+
     }
 
     // how-to procedures
@@ -542,11 +836,18 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
     const topic=topicOf(text);
     lastTopic=topic;
     let h=0; for(const c of lower) h=(h*31+c.charCodeAt(0))>>>0;
-    const ideas=[
-      'Let\u2019s think about "'+topic+'" together.\n\n1) Break it down: do you need a fact, a plan, or words for a message?\n2) Key words here: '+(terms.length?terms.join(', '):'none spotted')+'.\n3) Pick one small next step and do that first.\n\nPaste the text you are working from in "Understand a text" below and I can summarise, explain, plan or check the real thing. Or ask a narrower question like "explain '+topic+' simply".',
-      'Good question \u2014 here is how I would tackle "'+topic+'":\n\n- Pin down the exact question in one sentence.\n- Gather the key facts or words: '+(terms.length?terms.join(', '):'start with the words you already used')+'.\n- Put the answer together in short steps, then read it back.\n\nI work on-device without the internet, so for exact facts please check your book or notes. Paste your text below and I will work on it directly.'
-    ];
-    return ideas[h%2];
+    const catName=/cell|atom|energy|planet|volcano|electric|magnet|force|evol|species|organ|plant|animal|body|blood|brain|disease|germ|climate|weather|rock|earth|moon|sun|space|bacter|virus|gas|liquid|solid/i.test(text)?'science':/(history|war|roman|egypt|viking|ancient|king|queen|century|invent|discover)/i.test(text)?'history':/(town|city|country|river|mountain|map|continent|ocean|capital|place|region|village)/i.test(text)?'geography':/essay|story|grammar|word|sentence|punctuat|metaphor|simile|poet/i.test(text)?'english':/code|program|app|website|game|computer|software|html/i.test(text)?'code':/money|price|cost|pay|bank|budget|save|earn|tax|bill|shop/i.test(text)?'money':null;
+    const catHelp={
+      science:'For a science topic, pin these down: (1) a one-sentence definition, (2) the mechanism — what pushes, pulls, flows or changes, step by step, (3) one concrete example, and (4) the key words your book uses for it.',
+      history:'For a history topic, hunt for: who was involved, where and when it happened, why it happened (causes), what changed afterwards, and which sources (letters, objects, records) tell us about it.',
+      geography:'For a place topic, check: where it is (direction, nearby landmarks, map symbols), what the land and weather are like (physical features), and how people live and work there (human features).',
+      english:'For writing, use: point first, three supporting examples or moments in order, a rough draft fast, then read it aloud and fix the confusing bits. Paste a draft below and tap "Improve writing" to tidy it.',
+      code:'For making/building, use the smallest-version loop: one-sentence idea, tiniest working version, test it, fix one bug at a time. In the OS that is ⓩAI Builder to start, ⓩcode to edit, Publish to share.',
+      money:'For money, list what comes in and what goes out, add totals before judging, and check rates and percentages carefully — small percentages on big amounts matter.'
+    };
+    if(catName)return 'I don’t have a ready-made fact about "'+topic+'" stored on this device, so I won’t guess exact facts — but here is how to think it through:\n\n'+catHelp[catName]+(terms.length?'\n\nKey words in your message: '+terms.join(', ')+'.':'')+'\n\nFastest help I can give right now:\n- Paste your book, notes or article in "Understand a text" below and tap Summarise / Explain simply — I work on your real text.\n- Say "make a study plan for '+topic+'" or "quiz me on '+topic+'" and I will build the learning around it.\n- Ask a narrower question and I may know that piece exactly.';
+    return 'I don’t have a ready-made answer for "'+topic+'" stored on this device, so I won’t invent facts — but I can still move this forward with you:\n\n1) Tell me the kind of help you want: the fact, a plan, maths, or words for a message.\n2) Paste the text you are working from in "Understand a text" below and I can summarise, explain, plan, draft or safety-check the real thing.\n3) Or ask a narrower question — maths, conversions, dates, explanations, quizzes, drafts and plans are where I am strongest, and I remember what you tell me on this device.'+(terms.length?'\n\nWords I noticed in your message: '+terms.join(', ')+'.':'');
+
   }
 
   function render(){
@@ -565,14 +866,21 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
   }
   function refreshMemoryUI(){
     const list=$('memory-list'); if(!list) return;
-    const mem=getMem(); const lines=[];
-    if(mem.name) lines.push('Name: '+mem.name);
-    if(mem.like) lines.push('Likes: '+mem.like);
-    if(mem.favourite) lines.push('Favourite: '+mem.favourite);
-    if(Array.isArray(mem.facts)) for(const f of mem.facts) lines.push(f);
+    const mem=getMem(); const rows=[];
+    if(mem.name) rows.push({text:'Name: '+mem.name,kind:'name'});
+    if(mem.like) rows.push({text:'Likes: '+mem.like,kind:'like'});
+    if(mem.favourite) rows.push({text:'Favourite: '+mem.favourite,kind:'favourite'});
+    if(mem.age) rows.push({text:'Age: '+mem.age,kind:'age'});
+    if(mem.schoolYear) rows.push({text:'School year: '+mem.schoolYear,kind:'schoolYear'});
+    if(Array.isArray(mem.facts)) mem.facts.forEach((f,i)=>rows.push({text:String(f),kind:'fact',index:i}));
     list.replaceChildren();
-    for(const line of lines){ const li=el('li',line); list.append(li); }
-    const empty=$('memory-empty'); if(empty) empty.hidden=lines.length>0;
+    for(const row of rows){
+      const li=el('li'); li.append(document.createTextNode(row.text));
+      const del=el('button','\u00d7','ai-mem-del'); del.type='button'; del.title='Forget this'; del.setAttribute('aria-label','Forget: '+row.text);
+      del.addEventListener('click',()=>{const mm=getMem(); if(row.kind==='fact'){if(Array.isArray(mm.facts))mm.facts.splice(row.index,1)}else{delete mm[row.kind]} setMem(mm);});
+      li.append(del); list.append(li);
+    }
+    const empty=$('memory-empty'); if(empty) empty.hidden=rows.length>0;
   }
   function sendChat(rawText){
     const text=(rawText!==undefined?String(rawText):chatInput.value).trim(); if(!text) return;
@@ -639,9 +947,41 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
   if(clearCtx) clearCtx.onclick=()=>{try{localStorage.removeItem('ztech-workspace:aiContext')}catch{} if(pasteInput)pasteInput.value=''; const label=$('context-label'); if(label) label.textContent='Paste homework notes, a long message, a plan or anything you want help with. Pick what to do \u2014 the result lands in the chat above.'; clearCtx.hidden=true; pasteStatus.textContent='Shared text cleared.';};
   loadContext();
 
+  // OS-edition chrome: Start panel, Task View thumbnails, taskbar clock, window minimise, copy-last
+  (function(){
+    const startBtn=$('ai-start-btn'), panel=$('ai-start-panel'), tvBtn=$('ai-tv-btn'), tvBar=$('ai-taskview');
+    const setStart=open=>{ if(!panel||!startBtn)return; panel.hidden=!open; panel.classList.toggle('open',open); startBtn.setAttribute('aria-expanded',String(open)); };
+    if(startBtn&&panel){ startBtn.addEventListener('click',()=>setStart(panel.hidden)); document.addEventListener('keydown',e=>{if(e.key==='Escape'){setStart(false); if(tvBar)tvBar.hidden=true;}}); }
+    if(tvBtn&&tvBar){ tvBtn.addEventListener('click',()=>{tvBar.hidden=!tvBar.hidden; tvBtn.setAttribute('aria-expanded',String(!tvBar.hidden));}); }
+    document.querySelectorAll('[data-win]').forEach(card=>{
+      card.addEventListener('click',()=>{
+        const target=document.getElementById(card.dataset.win); if(!target)return;
+        target.classList.remove('win-min'); target.scrollIntoView({behavior:'smooth',block:'start'});
+        target.classList.add('win-flash'); setTimeout(()=>target.classList.remove('win-flash'),1600);
+        const inp=target.querySelector('input,textarea'); if(inp)setTimeout(()=>inp.focus({preventScroll:true}),350);
+      });
+    });
+    document.querySelectorAll('[data-win-min]').forEach(btn=>{
+      btn.addEventListener('click',e=>{e.stopPropagation();const w=btn.closest('.ai-window');if(w)w.classList.toggle('win-min');});
+    });
+    document.querySelectorAll('[data-tv-jump]').forEach(b=>b.addEventListener('click',()=>{
+      const t=document.getElementById(b.dataset.tvJump); if(!t)return; t.classList.remove('win-min'); t.scrollIntoView({behavior:'smooth',block:'start'}); t.classList.add('win-flash'); setTimeout(()=>t.classList.remove('win-flash'),1600); if(tvBar)tvBar.hidden=true;
+    }));
+    const clockEl=$('ai-clock');
+    const tick=()=>{ if(!clockEl)return; const n=new Date(); clockEl.textContent=n.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · '+n.toLocaleDateString(undefined,{day:'numeric',month:'short'}); };
+    tick(); setInterval(tick,30000);
+    const copyChat=$('copy-last-chat');
+    if(copyChat)copyChat.addEventListener('click',async()=>{
+      const t=lastResult||lastAssistantText||'';
+      if(!t.trim()){copyChat.textContent='Ask first';setTimeout(()=>copyChat.textContent='Copy last answer',1600);return}
+      try{await navigator.clipboard.writeText(t);copyChat.textContent='Copied ✓';}catch{copyChat.textContent='Copy blocked';}
+      setTimeout(()=>copyChat.textContent='Copy last answer',1800);
+    });
+  })();
+
   function seedWelcome(){
     if(history.length) return;
-    history=[{role:'assistant',text:'Hi! I\u2019m \u24e8TECHNOLOGIES AI, and this is my separate whole page. Type a message and I\u2019ll text back \u2014 ask a question, do some maths, say "my name is \u2026" and I\u2019ll remember it on this device. You can also paste text below and tap Summarise, Explain, Plan or Check safety. Try "explain gravity simply" or "quiz me on the Moon".',at:Date.now()}];
+    history=[{role:'assistant',text:'Hi! I\u2019m \u24e8TECHNOLOGIES AI, and this is my separate whole page. Type a message and I\u2019ll text back \u2014 ask a question, do some maths, say "my name is \u2026" and I\u2019ll remember it on this device. You can also paste text below and tap Summarise, Explain, Plan or Check safety. Try "explain gravity simply", "quiz me on the Moon", "What is the capital of France?" or "Solve 2x + 3 = 11". Tap the glowing \u24e9 Start or Task View at the bottom to jump between OS windows.',at:Date.now()}];
     save('aiChat',history); render();
   }
   seedWelcome();
