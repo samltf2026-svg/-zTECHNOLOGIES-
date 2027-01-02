@@ -1,5 +1,5 @@
 const PREFIX = 'ztech-desktop-';
-const CACHE = PREFIX + '1';
+const CACHE = PREFIX + '2';
 const SCOPE = self.registration.scope;
 const assets = ['./desktop.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './store-media/builtin-calc.jpg', './store-media/builtin-code.jpg', './store-media/builtin-convert.jpg', './store-media/builtin-editor.jpg', './store-media/builtin-notes.jpg', './store-media/builtin-tasks.jpg', './store-media/builtin-timer.jpg'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{

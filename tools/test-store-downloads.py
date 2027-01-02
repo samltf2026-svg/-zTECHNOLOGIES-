@@ -130,6 +130,11 @@ with sync_playwright() as p:
         # --- Install page chooser: every download really downloads ---
         page.goto(site + 'os/install/#downloads')
         expect(page.get_by_role('heading', name='Download options — every real file')).to_be_visible()
+        # The install page's primary Install Workspace button downloads too (does not just open the web app).
+        with page.expect_download() as dl:
+            page.get_by_role('link', name='Install Workspace — download Universal ZIP').click()
+        assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
+        assert 'os/install/' in page.url
         links = page.locator('#downloads a[download]')
         count = links.count()
         assert count >= 30, count
@@ -157,13 +162,22 @@ with sync_playwright() as p:
         assert apk.ok and apk.body()[:2] == b'PK'
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
 
-        # --- Workspace home Install button downloads the Universal ZIP ---
+        # --- Workspace home Install downloads the Universal ZIP (never runs the web app) ---
         page.goto(base)
-        expect(page.get_by_role('button', name='Install this workspace')).to_be_visible()
-        page.evaluate("window.dispatchEvent(new Event('beforeinstallprompt'))")
+        install_link = page.get_by_role('link', name='Install this workspace — download Universal ZIP')
+        expect(install_link).to_be_visible()
+        assert install_link.get_attribute('download') == 'ztechnologies-os-0.8-universal.zip'
+        url_before = page.url
         with page.expect_download() as dl:
-            page.get_by_role('button', name='Install this workspace').click()
+            install_link.click()
         assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
+        assert page.url == url_before
+        # Add to Home Screen is only the separate secondary prompt button.
+        page.evaluate("window.dispatchEvent(new Event('beforeinstallprompt'))")
+        add_home = page.get_by_role('button', name='Add to Home Screen / install app')
+        expect(add_home).to_be_visible()
+        add_home.click()
+        assert page.url == url_before
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
 
         # Installed web app launches straight into the workspace, offline too.
