@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1e3a">
+<title>ⓩTECHNOLOGIES AI — separate page</title>
+<link rel="icon" href="../apps/icons/assistant.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../apps/tools.css">
+<link rel="stylesheet" href="ai.css">
+<script src="../apps/common.js" defer></script>
+<script src="ai.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap ai-topbar">
+    <a class="ai-brand" href="../"><img src="../apps/icons/assistant.svg" alt="" width="34" height="34"><span>ⓩTECHNOLOGIES AI<small>Separate whole page · everyday companion</small></span></a>
+    <nav aria-label="ⓩTECHNOLOGIES AI page">
+      <a href="../">ⓩTECHNOLOGIES OS</a>
+      <a href="../apps/assistant.html">Companion tools</a>
+      <a href="../apps/builder.html">ⓩAI Builder</a>
+      <a href="../../code/">ⓩcode</a>
+    </nav>
+    <button id="theme" type="button">Light mode</button>
+  </div>
+</header>
+
+<main class="wrap ai-layout">
+  <div class="ai-main">
+    <section class="hero ai-hero">
+      <p class="eyebrow">ⓩTECHNOLOGIES AI · its own page</p>
+      <h1>Ask anything. I&rsquo;ll think it through with you.</h1>
+      <p>This whole page is just for <strong>ⓩTECHNOLOGIES AI</strong> — the everyday companion (different from ⓩAI, the builder). Chat in your own words: questions, explanations, maths, conversions, plans, drafts, sorting and safety checks. It understands follow-ups like &ldquo;make it shorter&rdquo; and &ldquo;explain that simply&rdquo;, tolerates typos, and remembers what you tell it on this device. Free, no account, nothing uploaded.</p>
+    </section>
+
+    <section class="panel ai-chat-panel" aria-labelledby="chat-title">
+      <div class="row">
+        <h2 id="chat-title" class="grow">Chat with ⓩTECHNOLOGIES AI</h2>
+        <button type="button" id="clear-chat">Clear chat</button>
+      </div>
+      <div class="row ai-chips" aria-label="Things to try">
+        <button type="button" data-chip="Explain photosynthesis simply">Explain photosynthesis simply</button>
+        <button type="button" data-chip="What is 20% of 85?">What is 20% of 85?</button>
+        <button type="button" data-chip="How many miles is 10 kilometres?">Convert 10 kilometres to miles</button>
+        <button type="button" data-chip="Make a study plan for my science test on Friday">Study plan for Friday</button>
+        <button type="button" data-chip="Draft a message saying thanks for your help">Draft a thank-you message</button>
+        <button type="button" data-chip="What can you do?">What can you do?</button>
+        <button type="button" data-chip="Quiz me on gravity">Quiz me on gravity</button>
+      </div>
+      <div id="ai-chat-log" class="chat-log ai-log" aria-live="polite"></div>
+      <p id="ai-thinking" class="status" role="status" hidden></p>
+      <form id="ai-chat-form" class="chat-form">
+        <label class="visually-hidden" for="ai-chat-input">Message ⓩTECHNOLOGIES AI</label>
+        <input id="ai-chat-input" type="text" maxlength="4000" placeholder="Ask something — maths, an explanation, a plan, a draft…" autocomplete="off">
+        <button class="primary" type="submit">Send</button>
+      </form>
+      <p class="caption">Tip: paste long text in &ldquo;Understand a text&rdquo; below, then just say &ldquo;summarise that&rdquo;, &ldquo;make it simpler&rdquo; or &ldquo;turn that into a plan&rdquo; here.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="paste-title">
+      <div class="row">
+        <h2 id="paste-title" class="grow">Understand a text</h2>
+        <button type="button" id="clear-context" hidden>Clear shared text</button>
+      </div>
+      <p id="context-label">Paste homework notes, a long message, a plan or anything you want help with. Pick what to do — the result lands in the chat above.</p>
+      <div class="field">
+        <label for="paste-input">Text to work on</label>
+        <textarea id="paste-input" rows="9" maxlength="20000" placeholder="Paste your text here…"></textarea>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" data-tool="summarize">Summarise</button>
+        <button type="button" data-tool="explain">Explain simply</button>
+        <button type="button" data-tool="plan">Make a plan</button>
+        <button type="button" data-tool="extract">Pull out dates &amp; money</button>
+        <button type="button" data-tool="improve">Improve writing</button>
+        <button type="button" data-tool="sort">Sort texts</button>
+        <button type="button" data-tool="safety">Check safety</button>
+        <button type="button" data-tool="draft">Draft a message</button>
+      </div>
+      <p id="paste-status" class="status" role="status"></p>
+      <div class="row">
+        <button type="button" id="copy-result">Copy last answer</button>
+        <button type="button" id="download-result">Download last answer</button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="ai-side">
+    <section class="panel" aria-labelledby="memory-title">
+      <div class="row"><h2 id="memory-title" class="grow">What I remember</h2><button type="button" id="clear-memory">Forget all</button></div>
+      <p class="caption">Saved only on this device. Tell me things like &ldquo;my name is Sam&rdquo;, &ldquo;I like drawing&rdquo; or &ldquo;remember that my test is on Friday&rdquo; — then ask &ldquo;what do you remember?&rdquo;</p>
+      <ul id="memory-list" class="ai-memory"></ul>
+      <p id="memory-empty" class="caption">Nothing saved yet.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="try-title">
+      <h2 id="try-title">Try asking</h2>
+      <ul class="ai-trylist">
+        <li>&ldquo;Explain gravity for a 10 year old&rdquo;</li>
+        <li>&ldquo;What&rsquo;s the mean of 4, 8 and 15?&rdquo;</li>
+        <li>&ldquo;How many pounds is 5 kilograms?&rdquo;</li>
+        <li>&ldquo;What day is 2027-02-03?&rdquo;</li>
+        <li>&ldquo;20% off £45 — what do I pay?&rdquo;</li>
+        <li>&ldquo;What&rsquo;s the difference between weather and climate?&rdquo;</li>
+        <li>&ldquo;How do I revise for history?&rdquo;</li>
+        <li>&ldquo;Remember that my favourite game is Dot Dash&rdquo;</li>
+        <li>&ldquo;Hello in French&rdquo;</li>
+        <li>&ldquo;Is this safe? paste the message in the box below&rdquo;</li>
+      </ul>
+      <p class="caption">Everything runs on your device from the text you enter — no cloud model, no account, nothing uploaded, and no internet browsing. For exact facts beyond what is stored here, check your book or notes; for making apps and games, use ⓩAI Builder and ⓩcode.</p>
+    </section>
+  </aside>
+</main>
+<footer class="wrap"><p class="caption">ⓩTECHNOLOGIES AI — separate page inside ⓩTECHNOLOGIES OS. The older companion tools page is still here too: <a href="../apps/assistant.html">apps/assistant.html</a>. Chat and memory are shared between the two on this device.</p></footer>
+</body>
+</html>

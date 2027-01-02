@@ -176,6 +176,7 @@ refreshPermissions();
     const short=r.length>1400?r.slice(0,1400).trim()+'\n…(the full result is in the Result box below)':r;
     return short;
   }
+  function lev2(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=[];for(let j=0;j<=n;j++)prev[j]=j;for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}prev=cur}return prev[n]}
   function think(raw){
     const text=String(raw).trim();
     const lower=text.toLowerCase();
@@ -247,9 +248,10 @@ refreshPermissions();
     const em=text.match(/\b(?:explain|describe|define|teach me about|tell me about|what is|how does|how do)\b\s+(.+?)\??$/i);
     if(em||/\bexplain\b/i.test(lower)){
       const topic=(em?em[1]:text).trim();
-      const mm=topic.match(/mean(?:\s+of)?\s+([\d\s,.\-]+)/i);
+      const mm=((/\d/.test(topic)?topic:text)+' ').match(/mean(?:\s+of)?\s+(.+?)(?:\?|\s*$)/i);
       if(mm){const nums=(mm[1].match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>1){const sum=nums.reduce((a,b)=>a+b,0);return 'The mean of '+nums.join(', ')+': add them up to get '+fmtNum(sum)+', then divide by '+nums.length+' numbers. '+fmtNum(sum)+' ÷ '+nums.length+' = '+fmtNum(sum/nums.length)+'.'}}
       for(const pair of KB){if(pair[0].test(topic)||pair[0].test(text)) return pair[1]}
+      {const toks=[...new Set(words(topic+' '+text))];let bestPair=null,bestScore=0;for(const pair of KB){const keys=words(String(pair[0]));let sc=0;for(const tk of toks){for(const k of keys){if(tk===k)sc+=2;else if(tk.length>=5&&k.length>=5&&lev2(tk,k)<=2)sc+=1.5;else if(tk.length>=4&&k.length>=4&&lev2(tk,k)<=1)sc+=1}}if(sc>bestScore){bestScore=sc;bestPair=pair}}if(bestPair&&bestScore>=1.5)return bestPair[1]}
       const terms=keyTerms(topic).join(', ');
       return 'Let\u2019s think about "'+topic+'" step by step.\n\n1) Start with a simple definition sentence: what is it, in your own words?\n2) Break it into parts — what it is, how it works, and why it matters.'+(terms?'\nKey words in your topic: '+terms+'.':'')+'\n3) Add one real example, then finish with a one-sentence summary.\n\nHonest note: I do not have a ready-made fact about "'+topic+'" stored on this device, so check your book or class notes for the exact wording. Want a plan? Say "make a plan for '+topic+'". Paste your notes below and I will summarise them.';
     }
@@ -274,6 +276,11 @@ refreshPermissions();
     if(/\b(homework|revise|revision|study|exam|learn)\b/i.test(lower)){
       return 'Let\u2019s make a quick study plan for "'+topicOf(text)+'":\n\n1) Read your notes once and underline the key words.\n2) Say the main idea out loud in your own words, twice.\n3) Turn 3 facts into questions and test yourself.\n4) Take a 5-minute break, then test yourself again.\n5) Finish with a one-sentence summary.\n\nPaste your notes in the box below and say "summarise this" if you want me to squeeze them down first.';
     }
+    if(/\b(separate|whole|full) page\b/i.test(lower)) return 'ⓩTECHNOLOGIES AI now has its own separate whole page at ai/ in the OS (the full-page chat with memory, conversions and quizzes). This older companion tools page still works too, and chat/memory carry over on this device.';
+    {const mmR=text.match(/remember\s+(?:that\s+)?(.+)/i);if(mmR&&mmR[1].trim().length>=4){const memR=getMem();if(!Array.isArray(memR.facts))memR.facts=[];const factR=mmR[1].trim().replace(/\.$/,'');if(!memR.facts.includes(factR))memR.facts.push(factR.slice(0,240));setMem(memR);return 'Got it \u2014 I\u2019ll remember that: "'+factR+'". Saved on this device only. Ask "what do you remember?" any time.';}}
+    if(/what (?:do you|have you|did you) remember|what did i tell you/i.test(lower)){const memR=getMem();const ls=[];if(memR.name)ls.push('Name: '+memR.name);if(memR.like)ls.push('Likes: '+memR.like);if(Array.isArray(memR.facts))for(const f of memR.facts)ls.push('- '+f);return ls.length?('Here is what I remember on this device:\n'+ls.join('\n')):'I have not saved anything yet. Say "my name is \u2026" or "remember that \u2026".';}
+    {const low2=lower;const cv=low2.match(/how many\s+(miles?|kilomet(?:er|re)s?|pounds?|kilograms?|feet|met(?:er|re)s?|inches|centimet(?:er|re)s?)\s+(?:is\s+)?(-?\d+(?:\.\d+)?)\s*(kilomet(?:er|re)s?|km|miles?|mi|kilograms?|kg|pounds?|lbs?|met(?:er|re)s?|feet|foot|ft|centimet(?:er|re)s?|cm|inch|inches)\b/)||low2.match(/(-?\d+(?:\.\d+)?)\s*(kilomet(?:er|re)s?|km|miles?|mi|kilograms?|kg|pounds?|lbs?|met(?:er|re)s?|feet|foot|ft|centimet(?:er|re)s?|cm|inch|inches)\b[^0-9]{0,40}?\b(miles?|kilomet(?:er|re)s?|km|pounds?|lbs?|kilograms?|kg|feet|foot|ft|met(?:er|re)s?|inches|inch|centimet(?:er|re)s?|cm)\b/);
+    if(cv){const canon=u=>/mile/.test(u)?'miles':/kilomet|km/.test(u)?'kilometres':/pound|lb/.test(u)?'pounds':/kilogram|kg/.test(u)?'kilograms':/feet|foot|ft/.test(u)?'feet':/centimet|cm/.test(u)?'centimetres':/inch/.test(u)?'inches':/met/.test(u)?'metres':null;let v2,s2,t2;if(/how many/i.test(low2)&&!/^\s*-?\d/.test(low2)&&low2.indexOf('how many')<6){t2=canon(cv[1]);v2=parseFloat(cv[2]);s2=canon(cv[3]);}else{v2=parseFloat(cv[1]);s2=canon(cv[2]);t2=canon(cv[3]);}const base=[['kilometres','miles',0.621371],['kilograms','pounds',2.20462],['metres','feet',3.28084],['centimetres','inches',0.393701]];let f2=null;for(const b of base){if(b[0]===s2&&b[1]===t2)f2=b[2];if(b[0]===t2&&b[1]===s2)f2=1/b[2];}if(f2&&s2&&t2)return fmtNum(v2)+' '+s2+' = '+fmtNum(v2*f2)+' '+t2+'. (Converted on your device \u2014 double-check for exact work.)';}}
     const terms=keyTerms(text);
     const topic=topicOf(text);
     let h=0; for(const c of lower) h=(h*31+c.charCodeAt(0))>>>0;

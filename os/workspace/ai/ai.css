@@ -1,0 +1,17 @@
+/* ⓩTECHNOLOGIES AI — separate whole page */
+.ai-topbar{gap:.75rem;flex-wrap:wrap}.ai-topbar nav{min-width:0}.ai-brand{min-width:0}.ai-brand span{min-width:0;overflow-wrap:anywhere}
+.ai-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:800;color:#eaf2ff}
+.ai-brand small{display:block;font-weight:600;font-size:.72rem;color:var(--muted)}
+.ai-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start;padding-top:1rem}
+.ai-main{min-width:0}
+.ai-side{min-width:0;display:grid;gap:1rem}
+.ai-hero{padding-top:1rem}
+.ai-chat-panel{display:grid;gap:.4rem}
+.ai-log{min-height:300px;max-height:62vh}
+.ai-chips{margin:.2rem 0 .4rem}
+.ai-chips button{border-radius:99px;font-weight:600}
+.ai-memory{margin:.4rem 0;padding-left:1.1rem;display:grid;gap:.3rem}
+.ai-memory li{overflow-wrap:anywhere}
+.ai-trylist{margin:.4rem 0;padding-left:1.15rem;display:grid;gap:.3rem;color:var(--muted)}
+.chat-msg{white-space:pre-wrap}
+@media(max-width:900px){.ai-layout{grid-template-columns:minmax(0,1fr)}.ai-log{max-height:55vh}}

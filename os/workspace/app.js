@@ -1,13 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id), root='https://samltf2026-svg.github.io/-zTECHNOLOGIES-/';
 const native=location.hostname==='appassets.androidplatform.net';
-const route=path=>path.startsWith('apps/') ? new URL(path,location.href).href : native||location.protocol==='file:' ? new URL(path,root).href : new URL('../../'+path,location.href).href;
+const route=path=>(path.startsWith('apps/')||path.startsWith('ai/')) ? new URL(path,location.href).href : native||location.protocol==='file:' ? new URL(path,root).href : new URL('../../'+path,location.href).href;
 const items=[
  ['notes','Notes','Built-in','Keep a private scratchpad on this device.'],['tasks','Task list','Built-in','Add tasks, tick them off, and pick up later.'],['calc','Calculator','Built-in','Calculate with +, −, ×, ÷, powers and parentheses.'],
  ['timer','Focus timer','Built-in','A countdown timer for work or breaks.'],['convert','Unit converter','Built-in','Convert length, mass and temperature.'],['words','Text counter','Built-in','Count words, characters and lines.'],['sketch','Sketch pad','Built-in','Draw on your screen and save an image.'],['flash','Flashcards','Built-in','Make and review cards saved on this device.'],['clock','World clocks','Built-in','Check the time in cities around the world.'],
  ['browser','ⓩTECHNOLOGIES Browser','Apps','Search the web and save local bookmarks.','apps/browser.html'],['gallery','ⓩTECHNOLOGIES Gallery','Apps','Import, preview and download photos and sketches kept on this device.','apps/gallery.html'],['utilities','Device Tools','Apps','Copy, share or save text; check your device and connection.','apps/utilities.html'],
  ['files','ⓩTECHNOLOGIES Files','Apps','Create, import, edit, search and download text and code files on this device.','apps/files.html'],['planner','ⓩTECHNOLOGIES Planner','Apps','See a month calendar and add events saved on this device.','apps/planner.html'],['budget','ⓩTECHNOLOGIES Budget','Apps','Track monthly money in and out, category totals and CSV exports.','apps/budget.html'],['media','ⓩTECHNOLOGIES Media','Apps','Play audio and video files kept on this device.','apps/media.html'],
- ['assistant','ⓩTECHNOLOGIES AI','Apps','Your everyday companion: sort texts you share here, draft messages, plan, explain, check if a text looks safe, and jump to making things. Different from ⓩAI, the builder.','apps/assistant.html'],
+ ['assistant','ⓩTECHNOLOGIES AI','Apps','Its own separate whole page: chat, questions, maths, conversions, plans, drafts and safety checks that understand follow-ups and remember what you tell it. Different from ⓩAI, the builder.','ai/'],
  ['settings','Settings','Apps','Security & safety scan, device info, customisation, passwords and more for this workspace.','apps/settings.html'],
  ['email','ⓩTECHNOLOGIES Email','Apps','Email preview with search, stars, archive and drafts saved on this device. Real mail is not connected yet.','apps/email.html'],
  ['publish','ⓩTECHNOLOGIES Publish','Create','Publish apps, games, websites, OS builds and software made with ⓩcode, ⓩAI, or both.','apps/publish.html'],
