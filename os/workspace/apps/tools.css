@@ -3,14 +3,10 @@ textarea{font:inherit;color:var(--fg);border:1px solid var(--line);border-radius
 
 html.high-contrast{--muted:#ededed;--line:#bdbdbd;--soft:#303030}html.light.high-contrast{--muted:#111;--line:#333;--soft:#dedede}html.compact .hero{padding-top:1rem}html.compact .panel{padding:.75rem}html.compact main{padding-bottom:2rem!important}html.text-large{font-size:18px}html.text-xlarge{font-size:20px}html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}input[type=checkbox]{width:auto;min-height:auto;accent-color:#888}.check-row{display:flex;gap:.55rem;align-items:flex-start}.check-row input{margin-top:.3rem}.check-row span{font-weight:600}
 .app-logo{width:56px;height:56px;border-radius:14px;display:block;margin-bottom:.8rem}
-/* Windows 10 style blue glow wallpaper for OS app pages, with ⓩ glow */
-body{background:radial-gradient(1000px 700px at 80% 8%,rgba(70,150,255,.28),rgba(70,150,255,0) 60%),radial-gradient(800px 600px at 8% 100%,rgba(0,95,255,.20),rgba(0,95,255,0) 60%),linear-gradient(160deg,#0a1830 0%,#0d0d0d 55%,#111111 100%);background-attachment:fixed}
-body::after{content:'ⓩ';position:fixed;right:-3%;top:6%;z-index:0;font-size:30vmin;line-height:1;color:rgba(130,190,255,.07);text-shadow:0 0 90px rgba(80,160,255,.45);pointer-events:none}
-html.light body{background:#e9eff8}
-html.light body::after{color:rgba(15,108,189,.07);text-shadow:0 0 80px rgba(15,108,189,.22)}
+/* Calm product styling: flat panel surfaces, no wallpaper effects. */
+body{background:var(--bg)}
 .wrap{position:relative;z-index:1}
-header{position:relative;z-index:2;background:rgba(6,11,22,.88);backdrop-filter:blur(8px);border-bottom:1px solid rgba(120,180,255,.3)}
-header a{color:#eaf2ff}
+header{background:var(--panel)}
 
 .chat-log{display:grid;gap:.6rem;max-height:420px;overflow:auto;margin:.8rem 0}
 .chat-msg{border:1px solid var(--line);border-radius:.75rem;padding:.6rem .8rem;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}

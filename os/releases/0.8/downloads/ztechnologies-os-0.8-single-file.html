@@ -5,36 +5,38 @@ select{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 
 html.high-contrast{--muted:#ededed;--line:#bdbdbd;--panel:#242424}html.light.high-contrast{--muted:#1d1d1d;--line:#555;--panel:#fff}html.compact .hero{padding-top:24px}html.compact .card{padding:10px;border-radius:10px}html.compact .grid{gap:8px}html.text-large{font-size:18px}html.text-xlarge{font-size:20px}html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 .app-icon{width:46px;height:46px;border-radius:12px;display:block}.card{grid-template-rows:auto auto auto 1fr auto}
-/* Windows 10 style: blue glow wallpaper, Start tiles, taskbar - with ⓩ instead of the window logo. Tiles and pins are ⓩTECHNOLOGIES apps only. */
-body{background:radial-gradient(1100px 760px at 78% 12%,rgba(70,150,255,.38),rgba(70,150,255,0) 60%),radial-gradient(900px 700px at 12% 95%,rgba(0,95,255,.30),rgba(0,95,255,0) 60%),linear-gradient(160deg,#072a66 0%,#041a42 52%,#020b21 100%);background-attachment:fixed;color:#f2f7ff;padding-bottom:88px}
-body::after{content:'ⓩ';position:fixed;right:-3%;top:6%;z-index:0;font-size:34vmin;line-height:1;color:rgba(130,190,255,.10);text-shadow:0 0 90px rgba(80,160,255,.45);pointer-events:none}
-html.light body{background:#e9eff8;color:var(--ink)}
-html.light body::after{color:rgba(15,108,189,.08);text-shadow:0 0 90px rgba(15,108,189,.25)}
+/* Calm product styling: flat surfaces and spacing, neutral taskbar. Only the \u24e9 brand glyph keeps a small glow. */
+body{background:var(--bg);color:var(--ink);padding-bottom:88px}
 main,footer{position:relative;z-index:1}
-.grid{gap:10px}
-.card{border:1px solid rgba(255,255,255,.16);border-radius:2px;background:rgba(7,18,42,.78);box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column;min-height:172px;padding:14px}
-html.light .card{background:var(--panel)}
-.card.tile{color:#fff;border-color:rgba(0,0,0,.25)}
-.card.tile .tag{color:rgba(255,255,255,.82)}
-.card.tile p{color:rgba(255,255,255,.9)}
+.mark{text-shadow:0 0 10px rgba(150,200,255,.55)}
+html.light .mark{text-shadow:0 0 10px rgba(15,108,189,.35)}
+.grid{gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.25);display:flex;flex-direction:column;min-height:172px;padding:16px;color:var(--ink)}
+.card.tile{color:#fff;border-color:rgba(0,0,0,.2)}
+.card.tile .tag{color:rgba(255,255,255,.85)}
+.card.tile p{color:rgba(255,255,255,.92)}
 .card.tile h3,.card:not(.tile) h3{margin-top:auto}
 .card h3{font-size:1.05rem}
-.card.tile button,.card.tile a.action{background:#fff;color:#0b1220;border-color:transparent;border-radius:2px}
-.card.tile button[aria-pressed=true]{background:#0b1220;color:#fff}
-html.compact .card{border-radius:2px}
-.taskbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:14px;padding:8px 12px;background:rgba(6,10,20,.9);backdrop-filter:blur(10px);border-top:1px solid rgba(120,180,255,.35);box-shadow:0 -6px 28px rgba(0,90,255,.35);color:#eaf2ff}
+.card.tile button,.card.tile a.action{background:#fff;color:#111;border-color:transparent;border-radius:8px}
+.card.tile button[aria-pressed=true]{background:#111;color:#fff}
+html.compact .card{border-radius:10px;padding:12px}
+.taskbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:14px;padding:8px 12px;background:#111;border-top:1px solid #333;color:#eee}
 .tb-start{display:flex;align-items:center;gap:10px;min-width:0}
-#start{width:46px;height:46px;font-size:1.55rem;line-height:1;background:#0f6cbd;color:#fff;border:0;border-radius:2px;box-shadow:0 0 16px rgba(50,150,255,.85);cursor:pointer}
+#start{width:46px;height:46px;font-size:1.55rem;line-height:1;background:#1c1c1c;color:#fff;border:1px solid #454545;border-radius:9px;cursor:pointer;text-shadow:0 0 9px rgba(150,200,255,.85)}
 .tb-title{font-weight:700;letter-spacing:.04em;line-height:1.15;white-space:nowrap}
-.tb-title small{display:block;color:#9db8dd;font-size:.62rem;letter-spacing:.18em}
+.tb-title small{display:block;color:#9a9a9a;font-size:.62rem;letter-spacing:.18em}
 .tb-apps{display:flex;gap:4px;margin-inline:auto}
-.tb-apps a{display:inline-flex;padding:5px;border-radius:2px;border-bottom:3px solid transparent}
-.tb-apps a:hover{background:rgba(255,255,255,.14);border-bottom-color:#4da3ff}
+.tb-apps a{display:inline-flex;padding:5px;border-radius:8px;border-bottom:3px solid transparent}
+.tb-apps a:hover{background:rgba(255,255,255,.1);border-bottom-color:#cfcfcf}
 .tb-apps img{width:30px;height:30px;display:block;border-radius:8px}
 .tb-right{display:flex;align-items:center;gap:12px}
-#tb-clock{font-variant-numeric:tabular-nums;font-size:.95rem;color:#dbe9ff;white-space:nowrap}
-.taskbar .edge{background:transparent;color:#eaf2ff;border-color:rgba(255,255,255,.35)}
+#tb-clock{font-variant-numeric:tabular-nums;font-size:.95rem;color:#e8e8e8;white-space:nowrap}
+.taskbar .edge{background:transparent;color:#eee;border-color:#454545}
 @media(max-width:640px){.tb-title{display:none}.tb-apps a:nth-child(n+7){display:none}}
+.dl-help{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px;max-width:760px}
+.dl-help summary{cursor:pointer;font-weight:650;min-height:32px}
+.dl-help p,.dl-help li{color:var(--muted)}
+.dl-help a{color:var(--ink)}
 </style><script>'use strict';
 const $=id=>document.getElementById(id), root='https://samltf2026-svg.github.io/-zTECHNOLOGIES-/';
 const native=location.hostname==='appassets.androidplatform.net';
@@ -59,7 +61,7 @@ function node(tag,text,cls){const el=document.createElement(tag);if(text!==undef
 function button(label,fn){const b=node('button',label);b.type='button';b.addEventListener('click',fn);return b}
 function link(label,path){const a=node('a',label,'action primary');a.href=route(path);if(!native)a.target='_blank';a.rel='noopener noreferrer';return a}
 function render(){const q=search.value.trim().toLowerCase(),pins=get('pins',[]); const chosen=items.filter(i=>(active==='All'||(active==='Pinned'?pins.includes(i[0]):i[2]===active))&&i.slice(1,4).join(' ').toLowerCase().includes(q));apps.replaceChildren();$('count').textContent=chosen.length?`${chosen.length} ${chosen.length===1?'result':'results'}`:'No matches';for(const [id,name,cat,desc,path] of chosen){const card=node('article',undefined,'card'),row=node('div',undefined,'row');const go=path?link('Open '+name,path):button('Open '+name,()=>openTool(id));if(path)go.addEventListener('click',()=>{put('last',id);resume()}); const isPinned=pins.includes(id);const pin=button(isPinned?'Unpin':'Pin',()=>{put('pins',isPinned?pins.filter(x=>x!==id):[...pins,id]);render(); const replacement=[...apps.querySelectorAll('button')].find(b=>b.dataset.pin===id);(replacement||filters.querySelector('[aria-pressed=true]'))?.focus()});pin.dataset.pin=id;pin.setAttribute('aria-label',(isPinned?'Unpin ':'Pin ')+name);row.append(go,pin);const ic=mainIcons.has(id)?(iconNames[id]||id):null;if(ic){const im=node('img');im.className='app-icon';im.alt='';im.loading='lazy';im.src=route('apps/icons/'+ic+'.svg');const tc=tileColors[ic];card.classList.add('tile');if(tc)card.style.background=tc;card.append(im)}card.append(node('span',cat==='Built-in'||['gallery','utilities','files','planner','budget','media','settings','assistant','publish','store','email','ai','games'].includes(id)?'Works offline':id==='browser'?'Web launcher':cat+' · Online', 'tag'),node('h3',name),node('p',desc),row);apps.append(card)}}
-for(const cat of ['All','Pinned','Built-in','Create','Apps','Websites']){const b=button(cat,()=>{active=cat;for(const k of filters.children)k.setAttribute('aria-pressed',String(k===b));render()});b.setAttribute('aria-pressed',String(cat===active));filters.append(b)}search.addEventListener('input',render);
+for(const cat of ['All','Pinned','Built-in','Create','Apps','Websites']){const b=button(cat,()=>{active=cat;for(const k of filters.children)k.setAttribute('aria-pressed',String(k===b));render()});b.setAttribute('aria-pressed',String(cat===active));filters.append(b)}search.addEventListener('input',render);render();
 function workspaceSettings(){const s=get('settings',{});return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}function preferredLight(){const s=workspaceSettings();if(s.themeMode==='light')return true;if(s.themeMode==='dark')return false;if(s.themeMode==='system')return matchMedia('(prefers-color-scheme: light)').matches;return get('light',false)===true}function applyCustomisation(){const s=workspaceSettings(),root=document.documentElement;root.classList.toggle('high-contrast',s.highContrast===true);root.classList.toggle('compact',s.compact===true);root.classList.toggle('reduce-motion',s.reduceMotion===true);root.classList.toggle('text-large',s.textSize==='large');root.classList.toggle('text-xlarge',s.textSize==='xlarge')}function showTheme(light){document.documentElement.classList.toggle('light',light);$('theme').textContent=light?'Dark mode':'Light mode'}showTheme(preferredLight());applyCustomisation();$('theme').onclick=()=>{const light=!document.documentElement.classList.contains('light');const s=workspaceSettings();s.themeMode=light?'dark':'light';put('settings',s);showTheme(light);put('light',light)};const tbClock=$('tb-clock');function tickClock(){if(tbClock)tbClock.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}tickClock();setInterval(tickClock,15000);const startBtn=$('start');if(startBtn)startBtn.onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});search.focus({preventScroll:true})};
 function resume(){const last=items.find(i=>i[0]===get('last',null));if(!last)return;const label='Resume '+last[1];const next=last[4]?link(label,last[4]):button(label,()=>openTool(last[0]));next.id='resume';$('resume').replaceWith(next)}
 let cleanup=()=>{};function openTool(id){cleanup();cleanup=()=>{};const item=items.find(i=>i[0]===id&&!i[4]);if(!item)return;current=id;put('last',id);$('home').hidden=true;$('tool').hidden=false;$('toolTitle').textContent=item[1];$('toolTitle').focus();$('toolBody').replaceChildren();({notes,tasks,calc,timer,convert,words,sketch,flash,clock})[id]()}
@@ -83,7 +85,7 @@ const addHome=$('add-home');if(addHome){addHome.onclick=async()=>{const hint=$('
 if(native){const dlo=$('download-options');if(dlo)dlo.hidden=true;if(addHome)addHome.hidden=true}else if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></head><body>
 <header class="taskbar"><div class="tb-start"><button id="start" type="button" aria-label="Start: back to your apps">ⓩ</button><span class="tb-title">ⓩTECHNOLOGIES OS<small>WORKSPACE · PREVIEW 0.8</small></span></div><nav class="tb-apps" aria-label="Pinned apps"><a href="apps/gallery.html" aria-label="Gallery" title="Gallery"><img src="apps/icons/gallery.svg" alt=""></a><a href="apps/files.html" aria-label="Files" title="Files"><img src="apps/icons/files.svg" alt=""></a><a href="apps/store.html" aria-label="Store" title="Store"><img src="apps/icons/store.svg" alt=""></a><a href="ai/" aria-label="ⓩTECHNOLOGIES AI" title="ⓩTECHNOLOGIES AI"><img src="apps/icons/assistant.svg" alt=""></a><a href="apps/settings.html" aria-label="Settings" title="Settings"><img src="apps/icons/settings.svg" alt=""></a><a href="apps/email.html" aria-label="Email" title="Email"><img src="apps/icons/email.svg" alt=""></a><a href="apps/games.html" aria-label="Games" title="Games"><img src="apps/icons/games.svg" alt=""></a><a href="apps/builder.html" aria-label="ⓩAI Builder" title="ⓩAI Builder"><img src="apps/icons/builder.svg" alt=""></a></nav><div class="tb-right"><span id="tb-clock" aria-label="Current time"></span><button type="button" id="theme" class="edge">Light mode</button></div></header>
-<main class="wrap"><section id="home"><div class="hero"><p class="eyebrow">OS 0.8 / WORKSPACE</p><h1>Everything in one place.</h1><p>Open ⓩTECHNOLOGIES apps, build something, or keep working offline with the built-in tools. Free to use—no account or payment needed.</p><div class="row"><a class="action" id="install" href="../releases/0.8/ⓩTECHNOLOGIES-OS-0.8.zip" download="ztechnologies-os-0.8-universal.zip">Install this workspace — download Universal ZIP</a><button id="add-home" type="button" hidden>Add to Home Screen / install app</button><a class="action" id="download-options" href="../install/#downloads">Download options (ZIP, APK, files)</a><a class="action" href="ai/">Ask ⓩTECHNOLOGIES AI</a><button id="resume" type="button" hidden>Resume last tool</button></div><div id="installHelp" class="status" role="status" hidden></div></div>
+<main class="wrap"><section id="home"><div class="hero"><p class="eyebrow">OS 0.8 / WORKSPACE</p><h1>Everything in one place.</h1><p>Open ⓩTECHNOLOGIES apps, build something, or keep working offline with the built-in tools. Free to use—no account or payment needed.</p><div class="row"><a class="action" id="install" href="../releases/0.8/ⓩTECHNOLOGIES-OS-0.8.zip" download="ztechnologies-os-0.8-universal.zip">Install this workspace — download Universal ZIP</a><button id="add-home" type="button" hidden>Add to Home Screen / install app</button><a class="action" id="download-options" href="../install/#downloads">Download options (ZIP, APK, files)</a><a class="action" href="ai/">Ask ⓩTECHNOLOGIES AI</a><button id="resume" type="button" hidden>Resume last tool</button></div><div id="installHelp" class="status" role="status" hidden></div><details class="dl-help"><summary>Phone download help — tapping does nothing?</summary><p>Downloads work best in <strong>Safari</strong> (iPhone/iPad) or <strong>Chrome</strong> (Android). Pages opened inside other apps often block downloads — long-press the link, copy it, and open it in Safari or Chrome.</p><ul><li><strong>iPhone / iPad:</strong> if a preview opens, tap <strong>Share → Save to Files</strong> (Downloads), then open the ZIP in the Files app.</li><li><strong>Android:</strong> find the file in <strong>Chrome ⋮ → Downloads</strong>. For the APK, allow installs for Chrome when Android asks, then tap Install again.</li></ul><p>Direct links: <a href="../releases/0.8/%E2%93%A9TECHNOLOGIES-OS-0.8.zip">Universal ZIP file</a> · <a href="../releases/0.8/%E2%93%A9TECHNOLOGIES-OS-0.8-android.apk">Android APK file</a></p></details></div>
 <div class="finder"><label for="search">Find an app or website</label><input id="search" type="search" placeholder="Search apps and websites…" autocomplete="off"></div><div id="filters" class="row" aria-label="Filter apps"></div><p id="count" class="status" aria-live="polite"></p><div id="apps" class="grid"></div></section>
 <section id="tool" hidden aria-labelledby="toolTitle"><button type="button" id="back">← All apps</button><h1 id="toolTitle" tabindex="-1"></h1><div id="toolBody"></div></section></main>
 <footer class="wrap">A web workspace, not a replacement operating system. Local notes and tasks do not sync across installs.</footer></body></html>

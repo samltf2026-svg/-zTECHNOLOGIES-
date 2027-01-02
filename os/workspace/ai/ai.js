@@ -981,7 +981,7 @@ return verdict+'\n\nRed flags:\n'+(flags.length?flags.map(f=>'- '+f).join('\n'):
 
   function seedWelcome(){
     if(history.length) return;
-    history=[{role:'assistant',text:'Hi! I\u2019m \u24e8TECHNOLOGIES AI, and this is my separate whole page. Type a message and I\u2019ll text back \u2014 ask a question, do some maths, say "my name is \u2026" and I\u2019ll remember it on this device. You can also paste text below and tap Summarise, Explain, Plan or Check safety. Try "explain gravity simply", "quiz me on the Moon", "What is the capital of France?" or "Solve 2x + 3 = 11". Tap the glowing \u24e9 Start or Task View at the bottom to jump between OS windows.',at:Date.now()}];
+    history=[{role:'assistant',text:'Hi! I\u2019m \u24e8TECHNOLOGIES AI, and this is my separate whole page. Type a message and I\u2019ll text back \u2014 ask a question, do some maths, say "my name is \u2026" and I\u2019ll remember it on this device. You can also paste text below and tap Summarise, Explain, Plan or Check safety. Try "explain gravity simply", "quiz me on the Moon", "What is the capital of France?" or "Solve 2x + 3 = 11". Tap the \u24e9 Start or Task View at the bottom to jump between OS windows.',at:Date.now()}];
     save('aiChat',history); render();
   }
   seedWelcome();

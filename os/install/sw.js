@@ -1,5 +1,5 @@
 const PREFIX = 'ztech-universal-install-';
-const CACHE = PREFIX + '4';
+const CACHE = PREFIX + '5';
 const SCOPE = self.registration.scope;
 const assets = ['./', './manifest.webmanifest', './install.js', './icon-180.png', './icon-192.png', './icon-512.png'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{
@@ -14,6 +14,9 @@ self.addEventListener('fetch', event=>{
   const {request}=event;
   if(request.method!=='GET') return;
   const url=new URL(request.url);
+  // File downloads must never go through the cache: cloning a big ZIP/APK into Cache Storage stalls mobile downloads and breaks resume.
+  if(request.headers.has('range')) return;
+  if(/\.(zip|apk|aab)$/i.test(url.pathname)) return;
   const shell=request.mode==='navigate' && url.origin===new URL(SCOPE).origin && [new URL(SCOPE).pathname,new URL('index.html',SCOPE).pathname].includes(url.pathname);
   const key=shell?assets[0]:url.href;
   if(!assets.includes(key)) return;
