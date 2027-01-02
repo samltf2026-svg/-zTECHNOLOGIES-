@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ztechnologies.os.workspace" android:versionCode="10" android:versionName="0.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ztechnologies.os.workspace" android:versionCode="11" android:versionName="0.8">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="ⓩTECHNOLOGIES OS 0.8" android:icon="@drawable/icon" android:theme="@style/AppTheme" android:usesCleartextTraffic="false" android:allowBackup="false" android:supportsRtl="true">

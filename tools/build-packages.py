@@ -107,9 +107,8 @@ This is a web workspace, not a replacement operating system.
 def desktop_package_entries():
     entries = []
     desk = ROOT / "os/desktop"
-    entries.append(("desktop/desktop.html", (desk/"desktop.html").read_bytes(), (desk/"desktop.html").stat().st_mtime))
-    for p in sorted((desk/"store-media").glob("*.jpg")):
-        entries.append((f"desktop/store-media/{p.name}", p.read_bytes(), p.stat().st_mtime))
+    for p in tree(desk, exclude_suffixes=(".zip",)):
+        entries.append((p.relative_to(ROOT/"os").as_posix(), p.read_bytes(), p.stat().st_mtime))
     for base in ["os/workspace", "os/code", "os/creators"]:
         for p in tree(ROOT/base):
             entries.append((p.relative_to(ROOT/"os").as_posix(), p.read_bytes(), p.stat().st_mtime))
@@ -145,6 +144,93 @@ def build_single_file():
     out = DL/"ztechnologies-os-0.8-single-file.html"
     out.write_text(header+html)
     print("wrote", out.relative_to(ROOT), f"({out.stat().st_size} bytes)")
+
+
+ONLINE = "https://samltf2026-svg.github.io/-zTECHNOLOGIES-/"
+APP_PAGES = {
+    "browser": ("Browser", "os/workspace/apps/browser.html", "os/workspace/apps/browser.js"),
+    "gallery": ("Gallery", "os/workspace/apps/gallery.html", "os/workspace/apps/gallery.js"),
+    "files": ("Files", "os/workspace/apps/files.html", "os/workspace/apps/files.js"),
+    "planner": ("Planner", "os/workspace/apps/planner.html", "os/workspace/apps/planner.js"),
+    "budget": ("Budget", "os/workspace/apps/budget.html", "os/workspace/apps/budget.js"),
+    "media": ("Media", "os/workspace/apps/media.html", "os/workspace/apps/media.js"),
+    "assistant": ("ⓩTECHNOLOGIES AI Assistant", "os/workspace/apps/assistant.html", "os/workspace/apps/assistant.js"),
+    "settings": ("Settings", "os/workspace/apps/settings.html", "os/workspace/apps/settings.js"),
+    "email": ("Email", "os/workspace/apps/email.html", None),
+    "publish": ("Publish", "os/workspace/apps/publish.html", "os/workspace/apps/publish.js"),
+    "builder": ("ⓩAI Builder", "os/workspace/apps/builder.html", "os/workspace/apps/builder.js"),
+    "games": ("Games", "os/workspace/apps/games.html", "os/workspace/apps/games.js"),
+    "code": ("ⓩcode Studio", "os/code/index.html", None),
+    "creators": ("ⓩsoftware and ⓩOS Creator", "os/creators/index.html", None),
+}
+
+def _rewrite_app_links(html):
+    import re
+    html = html.replace('href="../ai/"', 'href="ai/index.html"')
+    html = html.replace('href="../../code/"', f'href="{ONLINE}os/code/"')
+    html = html.replace('href="../../../company/os/"', f'href="{ONLINE}company/os/"')
+    html = html.replace('href="../"', f'href="{ONLINE}os/workspace/"')
+    html = re.sub(r'href="(?!(?:https?:|#|icons/|tools\.css|ai\.css|studio\.css))([^"]+?\.html)([^"]*)"',
+                  lambda m: f'href="{ONLINE}os/workspace/apps/{m.group(1)}{m.group(2)}"', html)
+    return html
+
+def _rewrite_ai_links(html):
+    import re
+    html = html.replace('../apps/icons/', '../icons/')
+    html = html.replace('../apps/tools.css', '../tools.css')
+    html = html.replace('../apps/common.js', '../common.js')
+    html = html.replace('href="../../code/"', f'href="{ONLINE}os/code/"')
+    html = html.replace('href="../"', f'href="{ONLINE}os/workspace/"')
+    html = re.sub(r'href="(?!(?:https?:|#))../apps/([^"]+?\.html)([^"]*)"',
+                  lambda m: f'href="{ONLINE}os/workspace/apps/{m.group(1)}{m.group(2)}"', html)
+    return html
+
+def build_app_zips():
+    import re
+    outdir = DL / "apps"
+    outdir.mkdir(parents=True, exist_ok=True)
+    apps_root = ROOT / "os/workspace/apps"
+    for slug, (title, html_rel, js_rel) in APP_PAGES.items():
+        html_path = ROOT / html_rel
+        html = html_path.read_text()
+        if slug == "code":
+            html = html.replace('href="../../company/"', f'href="{ONLINE}company/"')
+            html = html.replace('href="../desktop/desktop.html"', f'href="{ONLINE}os/desktop/desktop.html"')
+        elif slug == "creators":
+            pass
+        else:
+            html = _rewrite_app_links(html)
+        entries = [("index.html", html.encode(), html_path.stat().st_mtime)]
+        if js_rel:
+            jp = ROOT / js_rel
+            entries.append((jp.name, jp.read_bytes(), jp.stat().st_mtime))
+        if slug == "code":
+            for name in ("studio.css", "studio.js"):
+                fp = ROOT / "os/code" / name
+                entries.append((name, fp.read_bytes(), fp.stat().st_mtime))
+        elif slug == "creators":
+            fp = ROOT / "os/creators/logo.png"
+            entries.append(("logo.png", fp.read_bytes(), fp.stat().st_mtime))
+        else:
+            for name in ("common.js", "tools.css"):
+                fp = apps_root / name
+                entries.append((name, fp.read_bytes(), fp.stat().st_mtime))
+            for fp in sorted((apps_root / "icons").glob("*.svg")):
+                entries.append((f"icons/{fp.name}", fp.read_bytes(), fp.stat().st_mtime))
+            if slug == "assistant":
+                ai_root = ROOT / "os/workspace/ai"
+                for fp in sorted(ai_root.iterdir()):
+                    if fp.name == "index.html":
+                        entries.append(("ai/index.html", _rewrite_ai_links(fp.read_text()).encode(), fp.stat().st_mtime))
+                    else:
+                        entries.append((f"ai/{fp.name}", fp.read_bytes(), fp.stat().st_mtime))
+        readme = (f"{title} — downloadable ⓩTECHNOLOGIES app (OS 0.8, built 2 January 2027).\n\n"
+                  "Unzip this file on your device, then open index.html in a browser — that launches this app.\n"
+                  "It runs in your browser on this device; nothing is uploaded. Links to other ⓩTECHNOLOGIES apps open the online OS, because those apps are in the full OS package, not in this single-app ZIP.\n"
+                  "For every app together, install the whole ⓩTECHNOLOGIES OS instead: add the web workspace to your home screen (PWA), use the Android APK on Android, or download the Universal ZIP from the OS downloads page. Opening the installed app launches straight into the ⓩTECHNOLOGIES OS workspace.\n"
+                  "This is a web app file, not a replacement for your device's operating system. Free — no account or payment needed.\n")
+        entries.append(text_entry("README.txt", readme))
+        write_zip(outdir / f"ztech-{slug}-app.zip", entries)
 
 def build_universal():
     uni_path = REL08/UNI_NAME
@@ -252,6 +338,7 @@ if __name__ == "__main__":
     build_desktop_zip()
     build_legacy_desktop()
     build_single_file()
+    build_app_zips()
     build_universal()
     build_source()
     build_collection()

@@ -1,5 +1,5 @@
 const PREFIX = 'ztech-universal-install-';
-const CACHE = PREFIX + '2';
+const CACHE = PREFIX + '3';
 const SCOPE = self.registration.scope;
 const assets = ['./', './manifest.webmanifest', './install.js', './icon-180.png', './icon-192.png', './icon-512.png'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{

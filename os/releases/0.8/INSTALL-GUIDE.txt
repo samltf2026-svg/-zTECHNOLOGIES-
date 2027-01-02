@@ -23,9 +23,9 @@ download below that matches your device, then follow its steps.
      the live website in Safari and use Share > Add to Home Screen
      (enable Open as Web App if shown).
 
-2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 10)
+2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 11)
    For Android 8 or newer with Android System WebView. Signed with the
-   same preview signing key as the earlier 0.8 APK, and build 10 is newer
+   same preview signing key as the earlier 0.8 APK, and build 11 is newer
    than builds 8-9, so it can install as an update over earlier 0.8 APKs —
    uninstalling or a different signing key would break that, so keep
    this file safe if you later rebuild. Back up local data first; it is

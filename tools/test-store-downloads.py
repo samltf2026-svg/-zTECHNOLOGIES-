@@ -56,6 +56,45 @@ with sync_playwright() as p:
         page.locator('#store-detail-close').click()
         expect(detail).to_be_hidden()
 
+        # PC buttons start the maker's official installer/store for this device.
+        page.locator('#store-search').fill('')
+        pc_hrefs = page.evaluate("""() => [...document.querySelectorAll('#pc-list article')].map(c => [...c.querySelectorAll('a')].map(a => a.href))""").__str__()
+        steam_hrefs = page.locator('#pc-list article', has_text='Steam').locator('a').evaluate_all('els => els.map(e => e.href)')
+        assert any('SteamSetup.exe' in h or 'store.steampowered.com/about' in h for h in steam_hrefs), steam_hrefs
+        vscode_hrefs = page.locator('#pc-list article', has_text='Visual Studio Code').locator('a').evaluate_all('els => els.map(e => e.href)')
+        assert any('os=win32-x64-user' in h or 'os=linux-x64' in h or h == 'https://code.visualstudio.com/download' for h in vscode_hrefs), vscode_hrefs
+        ms_hrefs = page.locator('#pc-list article', has_text='Microsoft Store').locator('a').evaluate_all('els => els.map(e => e.href)')
+        assert any('ms-windows-store:' in h or 'apps.microsoft.com/detail/9WZDNCRFJBMP' in h for h in ms_hrefs), ms_hrefs
+
+        # A ⓩ app (Gallery) really downloads as its own ZIP from the listing.
+        page.locator('#store-search').fill('Gallery')
+        page.locator('#official-list article', has_text='Import, preview and download photos').get_by_role('button', name='View listing').click()
+        gallery_dl = detail.get_by_role('link', name='Download app')
+        assert gallery_dl.get_attribute('download') == 'ztech-gallery-app.zip'
+        assert 'downloads/apps/ztech-gallery-app.zip' in (gallery_dl.get_attribute('href') or '')
+        if device == 'Pixel 7':
+            with page.expect_download() as dl:
+                gallery_dl.click()
+            assert dl.value.suggested_filename == 'ztech-gallery-app.zip', dl.value.suggested_filename
+            with zipfile.ZipFile(dl.value.path()) as z:
+                assert z.testzip() is None
+                assert 'index.html' in z.namelist() and 'gallery.js' in z.namelist()
+        page.locator('#store-detail-close').click()
+        page.locator('#store-search').fill('')
+
+        # Your published app really downloads as a ZIP from the Store.
+        if device == 'Pixel 7':
+            page.evaluate("""() => localStorage.setItem('ztech-workspace:published', JSON.stringify([{id:'t1',title:'Seed App',category:'App',version:'1.0',description:'seeded',sources:['Manual files'],createdAt:Date.now(),files:[{name:'index.html',text:'<h1>Seed</h1>'}]}]))""")
+            page.reload()
+            expect(page.locator('#user-list article', has_text='Seed App')).to_be_visible()
+            with page.expect_download() as dl:
+                page.locator('#user-list article', has_text='Seed App').get_by_role('button', name='Download app ZIP').click()
+            assert dl.value.suggested_filename == 'ztech-seed-app-app.zip', dl.value.suggested_filename
+            with zipfile.ZipFile(dl.value.path()) as z:
+                assert z.testzip() is None and 'index.html' in z.namelist()
+            page.evaluate("() => localStorage.removeItem('ztech-workspace:published')")
+            page.reload()
+
         # A ⓩ game detail with its real OS screenshot.
         page.locator('#store-search').fill('Games')
         page.locator('#official-list article', has_text='Play Dot Dash and make games').get_by_role('button', name='View listing').click()
@@ -127,6 +166,31 @@ with sync_playwright() as p:
         assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
 
+        # Installed web app launches straight into the workspace, offline too.
+        if device == 'Pixel 7':
+            page.goto(base)
+            manifest = page.locator('link[rel="manifest"]').get_attribute('href')
+            assert manifest and manifest.endswith('manifest.webmanifest'), manifest
+            m = ctx.request.get(base + 'manifest.webmanifest')
+            assert m.ok and b'"start_url": "./"' in m.body() and b'"scope": "./"' in m.body()
+            try:
+                page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+            except Exception:
+                page.reload()
+                page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+            ctx.set_offline(True)
+            try:
+                page.reload()
+                expect(page.get_by_role('heading', name='Everything in one place')).to_be_visible(timeout=10000)
+                page.goto(base + 'apps/store.html')
+                expect(page.get_by_role('heading', name='Store', exact=True)).to_be_visible(timeout=10000)
+            finally:
+                ctx.set_offline(False)
+            # Install page points at the workspace PWA and opens the OS.
+            page.goto(site + 'os/install/#downloads')
+            assert 'workspace/manifest.webmanifest' in (page.locator('link[rel="manifest"]').get_attribute('href') or '')
+            expect(page.get_by_role('link', name='Open ⓩTECHNOLOGIES OS')).to_be_visible()
+
         # --- Desktop edition Store: same real listings/downloads standard ---
         if device == 'Pixel 7':
             page.goto(site + 'os/desktop/desktop.html#store')
@@ -172,6 +236,54 @@ with sync_playwright() as p:
             bfig = ddetail.locator('.store-fig img').first
             assert 'builtin-calc.jpg' in (bfig.get_attribute('src') or ''), bfig.get_attribute('src')
             assert bfig.evaluate('el => el.complete && el.naturalWidth > 0')
+            page.locator('#store-detail-close').click()
+            page.locator('#find').fill('Calculator')
+            page.locator('#builtin-list article', has_text='Calculator').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_contain_text('Cannot divide by zero')
+            with page.expect_download() as dl:
+                ddetail.get_by_role('button', name='Download app').click()
+            assert dl.value.suggested_filename == 'ztechnologies-desktop-calc.html', dl.value.suggested_filename
+            assert b'Calculator' in Path(dl.value.path()).read_bytes()
+            page.locator('#store-detail-close').click()
+            page.locator('#find').fill('Gallery')
+            page.locator('#official-list article', has_text='Import, preview and download photos').get_by_role('button', name='View listing').click()
+            dg_dl = ddetail.get_by_role('link', name='Download app')
+            assert dg_dl.get_attribute('download') == 'ztech-gallery-app.zip'
+            with page.expect_download() as dl:
+                dg_dl.click()
+            assert dl.value.suggested_filename == 'ztech-gallery-app.zip', dl.value.suggested_filename
+            with zipfile.ZipFile(dl.value.path()) as z:
+                assert z.testzip() is None and 'index.html' in z.namelist()
+            page.locator('#store-detail-close').click()
+            page.locator('#find').fill('')
+            page.evaluate("""() => localStorage.setItem('ztech-workspace:published', JSON.stringify([{id:'t2',title:'Desk Seed',category:'App',version:'1.0',description:'seeded',sources:['Manual files'],createdAt:Date.now(),files:[{name:'index.html',text:'<h1>Desk</h1>'}]}]))""")
+            page.goto(site + 'os/desktop/desktop.html#store')
+            expect(page.locator('#published-list article', has_text='Desk Seed')).to_be_visible()
+            with page.expect_download() as dl:
+                page.locator('#published-list article', has_text='Desk Seed').get_by_role('button', name='Download app ZIP').click()
+            assert dl.value.suggested_filename == 'ztech-desk-seed-app.zip', dl.value.suggested_filename
+            with zipfile.ZipFile(dl.value.path()) as z:
+                assert z.testzip() is None and 'index.html' in z.namelist()
+            page.evaluate("() => localStorage.removeItem('ztech-workspace:published')")
+            page.goto(site + 'os/desktop/desktop.html#store')
+            expect(page.locator('#published-total')).to_contain_text('No user apps published')
+            # Desktop PWA: manifest launches desktop.html, offline relaunch works.
+            assert 'manifest.webmanifest' in (page.locator('link[rel="manifest"]').get_attribute('href') or '')
+            dm = ctx.request.get(site + 'os/desktop/manifest.webmanifest')
+            assert dm.ok and b'./desktop.html' in dm.body()
+            try:
+                page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+            except Exception:
+                page.reload()
+                page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+            ctx.set_offline(True)
+            try:
+                page.reload()
+                expect(page.get_by_role('button', name='ⓩ Start')).to_be_visible(timeout=10000)
+            finally:
+                ctx.set_offline(False)
+            page.locator('#builtin-list article', has_text='Calculator').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_contain_text('Cannot divide by zero')
             ddetail.get_by_role('button', name='Open', exact=True).click()
             expect(page.locator('.window h1')).to_contain_text('Calculator')
             page.goto(site + 'os/desktop/desktop.html#store')

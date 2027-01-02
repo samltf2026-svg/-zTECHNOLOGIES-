@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ⓩTECHNOLOGIES OS",
-  "short_name": "ⓩTECHNOLOGIES",
-  "description": "Installable ⓩTECHNOLOGIES OS browser preview",
+  "name": "ⓩTECHNOLOGIES OS 0.8",
+  "short_name": "ⓩTECHNOLOGIES OS",
+  "description": "ⓩTECHNOLOGIES app, tools and offline workspace",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

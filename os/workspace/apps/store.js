@@ -108,7 +108,27 @@ const alternatives=[
   about:'Free publishing from this device: Publish creates shareable bundles of apps, games, websites, OS builds and software made with ⓩcode, ⓩAI, or both — no store fee, account or payment, and nobody is paid out for publishing. Preview listings here in the Store; a public hosted listing needs owner backend and domain setup, which is not configured yet.',
   features:['Bundle creations made with ⓩcode, ⓩAI, or both','Download a shareable ZIP with a manifest','Listings preview here in the Store']},
 ];
-function releaseHref(file,href){if(location.hostname!=='appassets.androidplatform.net')return href;const real=file.includes('universal')?'ⓩTECHNOLOGIES-OS-0.8.zip':file;return 'https://samltf2026-svg.github.io/-zTECHNOLOGIES-/os/releases/0.8/'+encodeURIComponent(real)}
+function releaseHref(file,href){if(location.hostname!=='appassets.androidplatform.net'&&location.protocol!=='file:')return href;const real=file.includes('universal')&&!file.includes('/')?'ⓩTECHNOLOGIES-OS-0.8.zip':file;return 'https://samltf2026-svg.github.io/-zTECHNOLOGIES-/os/releases/0.8/'+real.split('/').map(encodeURIComponent).join('/')}
+const APP_ZIP={browser:'ztech-browser-app.zip',gallery:'ztech-gallery-app.zip',files:'ztech-files-app.zip',planner:'ztech-planner-app.zip',budget:'ztech-budget-app.zip',media:'ztech-media-app.zip',assistant:'ztech-assistant-app.zip',settings:'ztech-settings-app.zip',email:'ztech-email-app.zip',publish:'ztech-publish-app.zip',builder:'ztech-builder-app.zip',games:'ztech-games-app.zip',code:'ztech-code-app.zip',creators:'ztech-creators-app.zip'};
+const ALT_ZIP={'alt-budget':'budget','alt-media':'gallery','alt-code':'code','alt-ai':'assistant','alt-publish':'publish'};
+function downloadLink(label,file,relPath,cls){const a=link(label,releaseHref(file,relPath),cls||'button');a.download=file.split('/').pop();return a}
+function appDownloadLink(slug,label,cls){
+ if(slug==='os-downloads')return downloadLink(label||'Download Universal ZIP','downloads/ztech-os-0.8-universal.zip','../../releases/0.8/downloads/ztech-os-0.8-universal.zip',cls);
+ if(slug==='desktop')return downloadLink(label||'Download desktop ZIP','downloads/ztech-os-0.8-desktop.zip','../../releases/0.8/downloads/ztech-os-0.8-desktop.zip',cls);
+ const f=APP_ZIP[slug];if(!f)return null;return downloadLink(label||'Download app','downloads/apps/'+f,'../../releases/0.8/downloads/apps/'+f,cls)}
+function clientOS(){const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return'ios';if(/Android/i.test(ua))return'android';if(/Windows/i.test(ua))return'windows';if(/Macintosh|Mac OS X/i.test(ua))return'mac';if(/Linux/i.test(ua))return'linux';return'other'}
+function pcDownload(item){const os=clientOS();
+ if(item.slug==='steam'){if(os==='windows')return{href:'https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe',label:'Download Steam (Windows)'};if(os==='mac')return{href:'https://cdn.fastly.steamstatic.com/client/installer/steam.dmg',label:'Download Steam (Mac)'};return{href:item.href,label:item.cta}}
+ if(item.slug==='visual-studio-code'){if(os==='windows')return{href:'https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user',label:'Download VS Code (Windows)'};if(os==='linux')return{href:'https://code.visualstudio.com/sha/download?build=stable&os=linux-x64',label:'Download VS Code (Linux)'};return{href:item.href,label:item.cta}}
+ if(item.slug==='microsoft-store'){if(os==='windows')return{href:'ms-windows-store://pdp/?productid=9WZDNCRFJBMP',label:'Open in Microsoft Store app'};return{href:'https://apps.microsoft.com/detail/9WZDNCRFJBMP',label:'Get Microsoft Store'}}
+ return{href:item.href,label:item.cta}}
+function pcPrimaryLink(item,cls){const d=pcDownload(item);const a=externalLink(d.label,d.href);if(cls)a.className=cls;return a}
+const zEncoder=new TextEncoder();function zCrcTable(){let tab=zCrcTable._t;if(tab)return tab;tab=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;tab[n]=c>>>0}zCrcTable._t=tab;return tab}
+function zCrc32(bytes){let c=0xffffffff;const tab=zCrcTable();for(let i=0;i<bytes.length;i++)c=tab[(c^bytes[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function userZipBlob(files){const now=new Date();const dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2);const dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();const chunks=[],central=[];let offset=0;for(const file of files){const name=zEncoder.encode(file.name),data=zEncoder.encode(file.text||''),crc=zCrc32(data);const local=new DataView(new ArrayBuffer(30));local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);local.setUint16(8,0,true);local.setUint16(10,dosTime,true);local.setUint16(12,dosDate,true);local.setUint32(14,crc,true);local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);local.setUint16(26,name.length,true);local.setUint16(28,0,true);chunks.push(new Uint8Array(local.buffer),name,data);const head=new DataView(new ArrayBuffer(46));head.setUint32(0,0x02014b50,true);head.setUint16(4,20,true);head.setUint16(6,20,true);head.setUint16(8,0x0800,true);head.setUint16(10,0,true);head.setUint16(12,dosTime,true);head.setUint16(14,dosDate,true);head.setUint32(16,crc,true);head.setUint32(20,data.length,true);head.setUint32(24,data.length,true);head.setUint16(28,name.length,true);head.setUint16(30,0,true);head.setUint32(42,offset,true);central.push(new Uint8Array(head.buffer),name);offset+=30+name.length+data.length}const centralStart=offset;let centralSize=0;for(const part of central){chunks.push(part);centralSize+=part.length}const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,centralStart,true);chunks.push(new Uint8Array(end.buffer));return new Blob(chunks,{type:'application/zip'})}
+function slugifyStore(text){const s=String(text).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,60);return s||'app'}
+function downloadUserApp(record){const files=[...record.files];if(!files.some(f=>/(^|\/)index\.html?$/i.test(f.name))&&files.find(f=>/\.html?$/i.test(f.name))){const htmlFile=files.find(f=>/\.html?$/i.test(f.name));if(htmlFile&&htmlFile.name!=='index.html')files.push({name:'index.html',text:htmlFile.text})}
+ const blob=userZipBlob(files);const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='ztech-'+slugifyStore(record.title)+'-app.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Download started for “'+record.title+'” — unzip it on this device and open index.html.'}
 function mimeFor(name){const ext=name.split('.').pop().toLowerCase();return {html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml',md:'text/markdown',csv:'text/csv',txt:'text/plain',z:'text/plain',py:'text/x-python',java:'text/x-java',c:'text/x-c',h:'text/x-c',cpp:'text/x-cpp',hpp:'text/x-cpp',go:'text/x-go',rs:'text/rust'}[ext]||'text/plain'}
 function byteLength(text){return new TextEncoder().encode(text).length}
 function loadPublished(){const records=load('published',[]);return Array.isArray(records)?records.filter(r=>r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.files)):[]}
@@ -143,21 +163,28 @@ function openDetail(item){
    for(const s of item.shots){const src=Array.isArray(s)?(s[0].startsWith('store-media/')?s[0]:ZSHOT(s[0])):s[0];const cap=Array.isArray(s)?s[1]:s[1];
      const fig=el('figure',undefined,'store-fig');fig.append(shotImg(src,cap),el('figcaption',cap));gal.append(fig)}
    body.append(gal);
-   if(item.external)body.append(el('p','Images are the maker’s real logo and official listing images, shown small so you can see what it is. Source: '+(item.sourceLabel||item.maker||'')+'. Open the official listing to download — this Store does not host external installers.','caption'));
+   if(item.external)body.append(el('p','Images are the maker’s real logo and official listing images, shown small so you can see what it is. Source: '+(item.sourceLabel||item.maker||'')+'. The download button opens the maker’s official installer or store on your device — ⓩTECHNOLOGIES does not host external installers.','caption'));
  }
  const row=el('div',undefined,'row');
  if(item.primary)row.append(item.primary());
- if(item.downloads)for(const [label,href,file] of item.downloads){const a=link(label,releaseHref(file,href),'button');a.download=file;row.append(a)}
+ if(item.downloads)item.downloads.forEach(([label,href,file],di)=>{if(di===0&&item._primaryIsDownload)return;const a=link(label,releaseHref(file,href),'button');a.download=file;row.append(a)});
  if(item.extraLinks)for(const [label,href] of item.extraLinks){const a=link(label,href,'button');row.append(a)}
+ if(item.extraButtons)for(const b of item.extraButtons)row.append(b)
  if(row.children.length)body.append(row);
  if(item.sourceUrl){const p=el('p',undefined,'caption');const a=link('Official listing: '+(item.sourceLabel||item.sourceUrl),item.sourceUrl);a.target='_blank';a.rel='noopener noreferrer';p.append(a);body.append(p)}
+ if(item.downloadNote)body.append(el('p',item.downloadNote,'caption'));
  if(item.note)body.append(el('p',item.note,'caption'));
  const panel=$('store-detail');panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});
  const c=$('store-detail-close');if(c)c.focus({preventScroll:true});
 }
-function zItemMeta(o){if(location.hostname==='appassets.androidplatform.net'&&o.href.includes('company/os'))o.href='https://samltf2026-svg.github.io/-zTECHNOLOGIES-/company/os/';o.metaLine=o.cat+' · ⓩTECHNOLOGIES OS · Free · Part of Workspace 0.8 on this site';o.primary=()=>openLink(o.title,o.href);return o}
-function pcItemMeta(o){o.external=true;o.metaLine=o.cat+' · By '+o.maker+' · Official download from the maker';o.primary=()=>externalLink(o.cta,o.href);return o}
-function altItemMeta(o){o.metaLine='Free alternative · Built into ⓩTECHNOLOGIES OS';o.primary=()=>openLink(o.title,o.href);return o}
+function zItemMeta(o){if(location.hostname==='appassets.androidplatform.net'&&o.href.includes('company/os'))o.href='https://samltf2026-svg.github.io/-zTECHNOLOGIES-/company/os/';o.metaLine=o.cat+' · ⓩTECHNOLOGIES OS · Free · Part of Workspace 0.8 on this site';if(o.downloads)o._primaryIsDownload=true;
+ o.primary=()=>{if(o.downloads){const sep=o.downloads.map(d=>d[0]);const a=link(sep[0],releaseHref(o.downloads[0][2],o.downloads[0][1]),'action primary');a.download=o.downloads[0][2];return a}const d=appDownloadLink(o.slug,o.slug==='desktop'?'Download desktop ZIP':'Download app','action primary');if(d)return d;return openLink(o.title,o.href)};
+ if(o.slug==='os-downloads'){o.downloadNote='Every button here really downloads onto this device: the Universal ZIP (web OS + APK/AAB + guide — unzip and pick your device’s file), the Android APK, or the AAB for Google Play.'}else if(o.slug==='desktop'){o.downloadNote='Download saves the desktop-edition ZIP to this device — unzip it and open desktop/desktop.html to launch the desktop. Open here uses it inside this workspace instead.'}else{o.downloadNote='Download app saves this app to your device as a ZIP — unzip it and open index.html to launch the app. Or install the whole ⓩTECHNOLOGIES OS (see OS downloads) to get every app installed together.'}
+ return o}
+function pcItemMeta(o){o.external=true;o.metaLine=o.cat+' · By '+o.maker+' · Official download from the maker for your device';o.primary=()=>pcPrimaryLink(o,'action primary');return o}
+function altItemMeta(o){o.metaLine='Free alternative · Built into ⓩTECHNOLOGIES OS';
+ o.primary=()=>{if(o.slug==='alt-notes'){const a=downloadLink('Download web-app ZIP','downloads/ztech-os-0.8-web-app.zip','../../releases/0.8/downloads/ztech-os-0.8-web-app.zip','action primary');return a}const target=ALT_ZIP[o.slug];const d=target?appDownloadLink(target,'Download app','action primary'):null;if(d)return d;return openLink(o.title,o.href)};
+ o.downloadNote='Download app saves the built-in app this alternative points to, as a ZIP for this device — unzip it and open index.html. Open here uses it inside the OS.';return o}
 official.forEach(zItemMeta);pcStore.forEach(pcItemMeta);alternatives.forEach(altItemMeta);
 function userDetail(record){
  const total=record.files.reduce((n,f)=>n+byteLength(f.text||''),0);
@@ -167,30 +194,32 @@ function userDetail(record){
   features:[record.files.length+' files · '+(total>1024*1024?(total/(1024*1024)).toFixed(1)+' MB':Math.max(1,Math.round(total/1024))+' KB'),`Published ${new Date(record.createdAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}`,...record.files.slice(0,8).map(f=>f.name)],
   shots:[],note:'No screenshot is stored for your own listings, so nothing is faked here — use Preview to try it exactly as published.',
   primary:()=>{if(record.files.some(f=>/(^|\/)index\.html?$/i.test(f.name))){const b=button('Preview',()=>previewRecord(record));b.className='action primary';return b}return link('Manage in Publish','publish.html','action primary')},
+  extraButtons:[(()=>{const b=button('Download app ZIP',()=>downloadUserApp(record));b.className='button primary';return b})()],
   extraLinks:[['Manage in Publish','publish.html']]};
 }
 function render(){
  const query=$('store-search').value.trim().toLowerCase();
  const officialList=$('official-list');officialList.replaceChildren();let shownOfficial=0;
  for(const item of official){if(!matches(query,[item.title,item.cat,item.desc,item.about,(item.features||[]).join(' ')].join(' ')))continue;shownOfficial++;
-  const actions=[openLink(item.title,item.href)];
-  if(item.downloads){const a=link('Download Universal ZIP',releaseHref(item.downloads[0][2],item.downloads[0][1]),'button');a.download=item.downloads[0][2];actions.push(a)}
+  const actions=[item.primary()];
+  if(item.downloads&&!item._primaryIsDownload){const a=link('Download Universal ZIP',releaseHref(item.downloads[0][2],item.downloads[0][1]),'button');a.download=item.downloads[0][2];actions.push(a)}
+  actions.push(openLink(item.title,item.href));
   officialList.append(listingCard(item.cat+' · Official · Free',item,actions,item.metaLine))}
  if(!shownOfficial)officialList.append(el('p','No official listings match that search.'));
  const pcList=$('pc-list');pcList.replaceChildren();let shownPc=0;
  for(const item of pcStore){if(!matches(query,[item.title,item.cat,item.maker,item.desc,item.about,(item.features||[]).join(' ')].join(' ')))continue;shownPc++;
-  pcList.append(listingCard(item.cat+' · PC · Official download',item,[externalLink(item.cta,item.href)],item.metaLine))}
+  pcList.append(listingCard(item.cat+' · PC · Official download',item,[pcPrimaryLink(item)],item.metaLine))}
  if(!shownPc)pcList.append(el('p','No PC listings match that search.'));
  const altList=$('alternatives-list');altList.replaceChildren();let shownAlt=0;
  for(const item of alternatives){if(!matches(query,[item.title,item.desc,item.about,(item.features||[]).join(' ')].join(' ')))continue;shownAlt++;
-  altList.append(listingCard('Free alternative',item,[openLink(item.title,item.href)],item.metaLine))}
+  altList.append(listingCard('Free alternative',item,[item.primary(),openLink(item.title,item.href)],item.metaLine))}
  if(!shownAlt)altList.append(el('p','No free alternatives match that search.'));
  const records=loadPublished(),userList=$('user-list');userList.replaceChildren();
  const visible=records.filter(r=>matches(query,[r.title,r.category,r.description||'',sourceLabel(r)].join(' ')));
  $('user-total').textContent=records.length?records.length+' published creation'+(records.length===1?'':'s')+' on this device. Free listings from Publish appear here.':'No user apps published on this device yet.';
  if(!records.length){userList.append(el('p','Publish an app, game, website, OS build or software with ⓩcode, ⓩAI, or both—it is free. Published creations then appear here as user listings.'))}
  else if(!visible.length){userList.append(el('p','No published apps match that search.'))}
- for(const record of visible){const total=record.files.reduce((n,f)=>n+byteLength(f.text||''),0);const actions=[];if(record.files.some(f=>/(^|\/)index\.html?$/i.test(f.name)))actions.push(button('Preview',()=>previewRecord(record)));actions.push(link('Manage in Publish','publish.html'));const desc=(record.description||'No description.')+' '+record.files.length+' files · '+(total>1024*1024?(total/(1024*1024)).toFixed(1)+' MB':Math.max(1,Math.round(total/1024))+' KB')+' · Published '+new Date(record.createdAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'. Made with '+sourceLabel(record)+'.';
+ for(const record of visible){const total=record.files.reduce((n,f)=>n+byteLength(f.text||''),0);const actions=[];if(record.files.some(f=>/(^|\/)index\.html?$/i.test(f.name)))actions.push(button('Preview',()=>previewRecord(record)));actions.push(button('Download app ZIP',()=>downloadUserApp(record)),link('Manage in Publish','publish.html'));const desc=(record.description||'No description.')+' '+record.files.length+' files · '+(total>1024*1024?(total/(1024*1024)).toFixed(1)+' MB':Math.max(1,Math.round(total/1024))+' KB')+' · Published '+new Date(record.createdAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'. Made with '+sourceLabel(record)+'.';
   const item={title:record.title,desc,icon:'icons/store.svg',shots:[],metaLine:(record.category||'App')+' · Your published app · Free'};
   const card=listingCard((record.category||'App')+' · Your published app · Free',item,actions,item.metaLine);
   const viewBtn=card.querySelectorAll('button')[0];if(viewBtn)viewBtn.onclick=()=>openDetail(userDetail(record));
