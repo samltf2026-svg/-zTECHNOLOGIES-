@@ -29,7 +29,7 @@ with sync_playwright() as p:
         page = ctx.new_page(); errors = []
         page.on('pageerror', lambda exc: errors.append(str(exc)))
         page.goto(base)
-        assert page.locator('.card').count() == 31, page.locator('.card').count()
+        assert page.locator('.card').count() == 32, page.locator('.card').count()
         for anchor in page.locator('.card a').all():
             url = anchor.get_attribute('href')
             assert url and ctx.request.get(url).ok, url
@@ -329,7 +329,7 @@ with sync_playwright() as p:
         page.locator('#store-search').fill('')
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
 
-        page.goto(base.split('/os/workspace/')[0] + '/company/email/')
+        page.goto(base + 'apps/email.html')
         expect(page.get_by_role('heading', name='Make it a real ⓩTECHNOLOGIES email')).to_be_visible()
         expect(page.locator('body')).to_contain_text('Not connected yet')
         expect(page.locator('body')).to_contain_text('github.io address cannot receive email')

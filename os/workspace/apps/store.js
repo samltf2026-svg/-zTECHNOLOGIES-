@@ -9,11 +9,12 @@ const official=[
  ['ⓩTECHNOLOGIES Media','Apps','Play audio and video files kept on this device.','media.html'],
  ['ⓩTECHNOLOGIES AI Assistant','Apps','Summarize, plan, explain, improve and extract details from text. Core creation is permission-free.','assistant.html'],
  ['Settings','Apps','Security, device info and customisation for this workspace.','settings.html'],
+ ['ⓩTECHNOLOGIES Email','Apps','Preview inbox with search, stars, archive and drafts on this device. Real mail is not connected yet.','email.html'],
  ['ⓩTECHNOLOGIES Publish','Publish','Publish free apps, games, websites, OS builds and software made with ⓩcode, ⓩAI, or both.','publish.html'],
  ['ⓩcode Studio','Create','Build projects with web previews and the ⓩcode language, and export them.','../../code/'],
  ['ⓩsoftware and ⓩOS Creator','Create','Build a starter web app or export an OS profile.','../../creators/'],
- ['AI Builder','Create','Start a project from an idea on the company website.','../../../ai-builder.html'],
- ['Games','Apps','Browse games on the company website.','../../../games.html'],
+ ['ⓩAI Builder','Create','Start a project from an idea, inside the OS.','builder.html'],
+ ['Games','Apps','Play Dot Dash and make games, inside the OS.','games.html'],
  ['Desktop and Store','Apps','PC-style desktop preview with its own built-in Store entries.','../../desktop/desktop.html'],
  ['OS downloads','Websites','OS versions, packages and install choices from the company website.','../../../company/os/']
 ];

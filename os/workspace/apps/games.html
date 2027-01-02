@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Games — ⓩTECHNOLOGIES OS</title><link rel="icon" href="icons/games.svg" type="image/svg+xml"><link rel="stylesheet" href="tools.css"><style>.arcade-layout{display:grid;grid-template-columns:minmax(240px,.7fr) 1.3fr;gap:1rem;margin-bottom:1rem}@media(max-width:760px){.arcade-layout{grid-template-columns:1fr}}.arcade-feature,.game-stage{border:1px solid var(--line);border-radius:1rem;background:var(--panel);padding:1rem}.game-cover{border:1px dashed var(--line);border-radius:.75rem;padding:1.2rem;display:flex;gap:1rem;align-items:center;margin-bottom:1rem}.game-cover-mark{font-size:2.2rem}.game-cover-copy span{display:block;font-size:.75rem;letter-spacing:.12em;color:var(--muted)}.game-meta{display:flex;gap:.5rem;flex-wrap:wrap}.game-meta span{border:1px solid var(--line);border-radius:99rem;padding:.15rem .6rem;font-size:.85rem}.game-hud{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.game-hud .export-button{margin-left:auto}.game-board{position:relative;min-height:300px;margin-top:.8rem;overflow:hidden;border:1px solid var(--line);border-radius:.75rem;background:var(--soft)}.game-board>p{position:absolute;top:50%;left:50%;width:90%;margin:0;text-align:center;transform:translate(-50%,-50%)}.game-target{position:absolute;width:36px;height:36px;padding:0;border:3px solid var(--bg);border-radius:50%;background:var(--fg);cursor:crosshair}.game-cta-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.game-cta-card{display:block;border:1px solid var(--line);border-radius:1rem;background:var(--panel);padding:1rem;text-decoration:none}.game-cta-card span{display:block;color:var(--muted);font-size:.92rem}.service-number{font-size:.78rem;letter-spacing:.1em;color:var(--muted)}</style><script src="common.js" defer></script><script src="games.js" defer></script></head><body>
+<header><div class="wrap"><nav aria-label="Tools"><a href="../">Workspace</a><a href="browser.html">Browser</a><a href="gallery.html">Gallery</a><a href="files.html">Files</a><a href="planner.html">Planner</a><a href="budget.html">Budget</a><a href="media.html">Media</a><a href="utilities.html">Device Tools</a><a href="settings.html">Settings</a><a href="assistant.html">ⓩTECHNOLOGIES AI</a><a href="publish.html">Publish</a><a href="store.html">Store</a><a href="email.html">Email</a><a href="builder.html">ⓩAI Builder</a><a href="games.html" aria-current="page">Games</a></nav><button id="theme" type="button">Light mode</button></div></header>
+<main class="wrap"><div class="hero"><img class="app-logo" src="icons/games.svg" alt=""><p class="eyebrow">ⓩTECHNOLOGIES · OS Workspace apps</p><h1>Games</h1><p>Try a quick browser game, then use ⓩcode or the ⓩAI builder to start making one of your own.</p><div class="row"><a class="button primary" href="builder.html?type=app&amp;idea=Make%20a%20browser%20game">Start a game idea</a></div></div>
+      
+
+      <section class="arcade-layout" aria-label="Game room">
+        <article class="arcade-feature">
+          <div class="game-cover">
+            <div class="game-cover-mark" aria-hidden="true">◉</div>
+            <div class="game-cover-copy"><span>ⓩTECHNOLOGIES ORIGINAL</span><strong>DOT<br>DASH</strong></div>
+          </div>
+          <div class="game-details">
+            <span class="service-number">ARCADE DEMO / 01</span>
+            <h2>Dot Dash</h2>
+            <p>Tap the moving dot as many times as you can before the timer runs out.</p>
+            <div class="game-meta"><span>Browser game</span><span>Free to play</span><span>No sign-in</span></div>
+          </div>
+        </article>
+        <section class="game-stage" aria-label="Dot Dash game">
+          <div class="game-hud">
+            <span>SCORE <b id="game-score">0</b></span>
+            <span>TIME <b><span id="game-time">20</span>s</b></span>
+            <button class="export-button" id="game-start" type="button">Start game</button>
+          </div>
+          <div class="game-board" id="game-board">
+            <p id="game-message">Ready? Start a round and chase the dot.</p>
+            <button id="game-target" class="game-target" type="button" aria-label="Tap the dot" hidden></button>
+          </div>
+          <p class="demo-disclaimer" id="game-status" aria-live="polite">A free, local browser game. Your score stays on this device.</p>
+        </section>
+      </section>
+
+      <section class="more-games">
+        <div class="eyebrow"><span class="status-dot"></span> YOUR NEXT GAME STARTS HERE</div>
+        <h2>Make something<br><span>playable.</span></h2>
+        <div class="game-cta-row">
+          <a class="game-cta-card" href="../../code/">
+            <span class="tool-symbol" aria-hidden="true">⌘</span>
+            <strong>Code a game in ⓩcode</strong>
+            <span>Use HTML, CSS, or JavaScript and preview it in your browser ↗</span>
+          </a>
+          <a class="game-cta-card" href="builder.html?type=app&idea=Make%20a%20browser%20game">
+            <span class="tool-symbol" aria-hidden="true">✳</span>
+            <strong>Start from an idea</strong>
+            <span>Describe a game concept and get a local starter template ↗</span>
+          </a>
+        </div>
+        <p class="demo-disclaimer">This is a small static showcase, not a public game-upload community. Game publishing and player accounts need hosting and a backend.</p>
+      </section>
+    
+</main></body></html>

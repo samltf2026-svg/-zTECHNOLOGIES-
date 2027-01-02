@@ -1,6 +1,6 @@
 # ⓩTECHNOLOGIES
 
-A responsive company website with separate ⓩcode, AI-builder, and Games pages, built with plain HTML, CSS, and JavaScript.
+A responsive company website; apps and tools such as Gallery, ⓩcode, the ⓩAI builder and Games live in the ⓩTECHNOLOGIES OS editions, built with plain HTML, CSS, and JavaScript.
 
 ## Live website
 

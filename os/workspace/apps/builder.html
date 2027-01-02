@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ⓩAI Builder — ⓩTECHNOLOGIES OS</title><link rel="icon" href="icons/builder.svg" type="image/svg+xml"><link rel="stylesheet" href="tools.css"><style>.builder-grid{display:grid;grid-template-columns:minmax(260px,.85fr) 1.15fr;gap:1rem}@media(max-width:760px){.builder-grid{grid-template-columns:1fr}}.builder-grid label{display:block;font-weight:650;margin:.7rem 0 .3rem}.builder-grid textarea,.builder-grid input,.builder-grid select{width:100%;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:.55rem;padding:.6rem}.builder-grid textarea{min-height:150px}.preview-panel{min-width:0}.preview-panel iframe{width:100%;min-height:340px;border:1px solid var(--line);border-radius:.55rem;background:#f4f3ef}.preview-toolbar,.preview-footer{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.45rem 0;color:var(--muted);font-size:.85rem}.preview-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#3aa655;margin-right:.3rem}.reference-excerpt{max-height:130px;overflow:auto;border:1px solid var(--line);border-radius:.55rem;padding:.6rem;white-space:pre-wrap;margin-top:.6rem}.brand-row{display:grid;grid-template-columns:auto minmax(180px,320px) 1fr;gap:.5rem 1rem;align-items:center}@media(max-width:640px){.brand-row{grid-template-columns:1fr}}.brand-row input{color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:.55rem;padding:.6rem}.demo-disclaimer{color:var(--muted);font-size:.9rem}.publish-status,.link-read-status{color:var(--muted)}.builder-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}</style><script src="common.js" defer></script><script src="builder.js" defer></script></head><body>
+<header><div class="wrap"><nav aria-label="Tools"><a href="../">Workspace</a><a href="browser.html">Browser</a><a href="gallery.html">Gallery</a><a href="files.html">Files</a><a href="planner.html">Planner</a><a href="budget.html">Budget</a><a href="media.html">Media</a><a href="utilities.html">Device Tools</a><a href="settings.html">Settings</a><a href="assistant.html">ⓩTECHNOLOGIES AI</a><a href="publish.html">Publish</a><a href="store.html">Store</a><a href="email.html">Email</a><a href="builder.html" aria-current="page">ⓩAI Builder</a><a href="games.html">Games</a></nav><button id="theme" type="button">Light mode</button></div></header>
+<main class="wrap"><div class="hero"><img class="app-logo" src="icons/builder.svg" alt=""><p class="eyebrow">ⓩTECHNOLOGIES · OS Workspace apps</p><h1>ⓩAI Builder</h1><p>Choose an app or website, describe your idea, and make a starter preview that you can refine in ⓩcode. This is ⓩAI, the builder — different from ⓩTECHNOLOGIES AI, your everyday companion.</p></div>
+      
+        <h1>What are you<br><span>making?</span></h1>
+        <p>Choose an app or website, describe your idea, and make a starter preview that you can refine in ⓩcode.</p>
+      </div>
+      <section class="panel builder-grid" aria-label="AI idea builder demo">
+        <div class="idea-form">
+          <label for="project-type">What are you building?</label>
+          <select id="project-type">
+            <option value="app">An app</option>
+            <option value="website">A website</option>
+          </select>
+          <label for="idea-input">Describe your idea</label>
+          <textarea id="idea-input" rows="7" maxlength="1200" placeholder="A simple habit tracker that helps me stay consistent…"></textarea>
+          <label for="reference-url">Optional: read a public web page</label>
+          <input id="reference-url" type="url" placeholder="https://example.com">
+          <button class="button button-secondary read-link-button" id="read-link-button" type="button">Read link</button>
+          <p class="link-read-status" id="link-read-status" aria-live="polite">Only pages that allow browser access can be read. Page text stays in this browser.</p>
+          <div class="reference-excerpt" id="reference-excerpt" hidden></div>
+          <div class="prompt-hint"><span>↳</span> A short description is enough to get started.</div>
+          <div class="builder-actions">
+            <button class="button button-primary generate-button" id="build-idea-button" type="button">Make a starter preview <span aria-hidden="true">✳</span></button>
+            <button class="button button-secondary" id="publish-button" type="button">Publish</button>
+          </div>
+          <p class="publish-status" id="publish-status" aria-live="polite"></p>
+          <p class="demo-disclaimer">This free prototype uses local templates, not an AI service. It can use readable page text as context, but does not send anything to a model.</p>
+        </div>
+        <div class="preview-panel">
+          <div class="preview-toolbar">
+            <span><i class="preview-dot"></i> PREVIEW</span>
+            <button class="export-button" id="export-button" type="button">↓ Export HTML</button>
+          </div>
+          <iframe id="app-preview" title="Idea builder preview" sandbox="allow-scripts" srcdoc="<!doctype html><html lang='en'><body style='margin:0;background:#f4f3ef;color:#242820;font:16px system-ui;display:grid;place-items:center;min-height:100vh'><div style='text-align:center;padding:24px'><div style='font-size:36px'>✳</div><h2 style='margin:12px 0 6px'>Your idea starts here</h2><p style='margin:0;color:#73776d'>Choose app or website and describe what you want to make.</p></div></body></html>"></iframe>
+          <div class="preview-footer"><span>Local preview</span><span>HTML <i>•</i> ready</span></div>
+        </div>
+      </section>
+      <section class="panel brand-row" aria-label="Branding for exports">
+        <label for="brand-url">ⓩTECHNOLOGIES link in exported projects</label>
+        <input id="brand-url" type="url" value="https://samltf2026-svg.github.io/-zTECHNOLOGIES-/" required>
+        <span>Exports include a corner link and “Powered by ⓩTECHNOLOGIES” credit.</span>
+      </section>
+      <p class="demo-disclaimer builder-disclaimer">For direct code editing, open <a href="../../code/">ⓩcode ↗</a>. Try making a game on the <a href="games.html">Games page ↗</a>. Publish prepares an HTML file; it does not deploy it online. <a href="https://docs.github.com/en/pages" target="_blank" rel="noopener noreferrer">Free hosting with GitHub Pages ↗</a></p>
+    
+</main></body></html>
