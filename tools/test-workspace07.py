@@ -1,3 +1,10 @@
+# SUPERSEDED historical test — kept for reference only.
+# It asserts the old workspace-home card counts (14/20) and inline apps from
+# that era; the current build has a 32-card workspace. Use
+# tools/test-workspace09.py (current successor, plus test-ai-page.py,
+# test-ai-thinking.py, test-store-downloads.py and
+# test-zcode-file-controls.py) for verification. Do not run this file
+# against the current build expecting a pass.
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import functools, threading

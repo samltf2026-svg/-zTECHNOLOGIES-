@@ -29,7 +29,7 @@ with sync_playwright() as p:
         page = ctx.new_page(); errors = []
         page.on('pageerror', lambda exc: errors.append(str(exc)))
         page.goto(base)
-        assert page.locator('.card').count() == 31, page.locator('.card').count()
+        assert page.locator('.card').count() == 32, page.locator('.card').count()
         for anchor in page.locator('.card a').all():
             url = anchor.get_attribute('href')
             assert url and ctx.request.get(url).ok, url
@@ -158,12 +158,12 @@ with sync_playwright() as p:
         page.goto(base + 'apps/assistant.html')
         page.locator('#ai-input').fill('Trip plan: visit the museum on 2027-02-03 at 10:30. Buy tickets for £25. Write a packing list and check the train times.')
         page.locator('#ai-task').select_option('extract')
-        page.get_by_role('button', name='Run ⓩAI').click()
+        page.get_by_role('button', name='Run ⓩTECHNOLOGIES AI').click()
         expect(page.locator('#ai-output')).to_have_value(page.locator('#ai-output').input_value())
         assert '2027-02-03' in page.locator('#ai-output').input_value()
         assert '£25' in page.locator('#ai-output').input_value()
         page.locator('#ai-task').select_option('plan')
-        page.get_by_role('button', name='Run ⓩAI').click()
+        page.get_by_role('button', name='Run ⓩTECHNOLOGIES AI').click()
         assert '- [ ]' in page.locator('#ai-output').input_value()
         page.get_by_role('button', name='Save plan as tasks').click()
         expect(page.locator('#ai-status')).to_contain_text('Saved')
@@ -227,7 +227,7 @@ with sync_playwright() as p:
         expect(page.locator('#context-label')).to_contain_text('Files')
         page.wait_for_function("document.getElementById('ai-input') && document.getElementById('ai-input').value.includes('£40')", timeout=10000)
         page.locator('#ai-task').select_option('extract')
-        page.get_by_role('button', name='Run ⓩAI').click()
+        page.get_by_role('button', name='Run ⓩTECHNOLOGIES AI').click()
         assert '2027-03-04' in page.locator('#ai-output').input_value()
 
         # Publish: bundle a ⓩcode project + ⓩAI text + imported file, preview, copy, persist, unpublish.
@@ -316,7 +316,7 @@ with sync_playwright() as p:
         page.goto(base + 'apps/files.html')
         expect(page.get_by_role('heading', name='Files', exact=True)).to_be_visible()
         page.goto(base + 'apps/assistant.html')
-        expect(page.get_by_role('heading', name='ⓩAI Assistant')).to_be_visible()
+        expect(page.get_by_role('heading', name='ⓩTECHNOLOGIES AI', exact=True)).to_be_visible()
         assert not errors, errors
         print(engine.name, device or 'Desktop', 'passed Workspace 0.8 Files, Planner, Budget, Media, Settings, ⓩAI and offline checks')
         browser.close()

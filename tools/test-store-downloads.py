@@ -126,6 +126,92 @@ with sync_playwright() as p:
             page.get_by_role('button', name='Install this workspace').click()
         assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
+        # --- Desktop edition Store: same real listings/downloads standard ---
+        if device == 'Pixel 7':
+            page.goto(site + 'os/desktop/desktop.html#store')
+            expect(page.get_by_role('heading', name='ⓩTECHNOLOGIES Store')).to_be_visible()
+            assert page.locator('#builtin-list article').count() == 7, page.locator('#builtin-list article').count()
+            assert page.locator('#official-list article').count() == 16, page.locator('#official-list article').count()
+            assert page.locator('#pc-list article').count() == 4
+            assert page.locator('#alternatives-list article').count() == 6
+            expect(page.locator('#published-total')).to_contain_text('No user apps published')
+            page.evaluate("() => { document.querySelectorAll('#builtin-list img, #official-list img, #pc-list img, #alternatives-list img').forEach(el => el.scrollIntoView({block:'center'})); }")
+            page.wait_for_function("""() => [...document.querySelectorAll('#builtin-list .store-shot, #builtin-list .store-icon, #official-list .store-shot, #official-list .store-icon, #pc-list .store-shot, #pc-list .store-icon, #alternatives-list .store-shot, #alternatives-list .store-icon')].every(el => el.complete && (el.naturalWidth > 0 || el.src.endsWith('.svg')))""", timeout=15000)
+            for card in page.locator('#builtin-list article').all() + page.locator('#official-list article').all() + page.locator('#pc-list article').all() + page.locator('#alternatives-list article').all():
+                shots = card.locator('img.store-shot')
+                assert shots.count() == 1, card.inner_text()[:120]
+                assert shots.first.evaluate('el => el.complete && el.naturalWidth > 0'), shots.first.get_attribute('src')
+                icons = card.locator('img.store-icon')
+                assert icons.count() == 1, card.inner_text()[:120]
+                assert icons.first.evaluate("el => el.complete && (el.naturalWidth > 0 || el.src.endsWith('.svg'))"), icons.first.get_attribute('src')
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            ddetail = page.locator('#store-detail')
+            page.locator('#find').fill('Roblox Studio')
+            expect(page.locator('#pc-list article')).to_have_count(1)
+            page.locator('#pc-list article').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_be_visible()
+            expect(ddetail).to_contain_text('hundreds of millions of Roblox users')
+            expect(ddetail).to_contain_text("maker’s real logo and official listing images")
+            assert ddetail.locator('.store-fig img').count() == 3
+            for i in range(3):
+                assert ddetail.locator('.store-fig img').nth(i).evaluate('el => el.complete && el.naturalWidth > 0')
+            cta = ddetail.get_by_role('link', name='Get Roblox Studio free')
+            assert cta.get_attribute('href') == 'https://create.roblox.com/docs/studio/setup'
+            assert cta.get_attribute('target') == '_blank' and 'noopener' in (cta.get_attribute('rel') or '')
+            page.locator('#store-detail-close').click()
+            expect(ddetail).to_be_hidden()
+            page.locator('#find').fill('Games')
+            page.locator('#official-list article', has_text='Play Dot Dash and make games').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_contain_text('tap the moving dot')
+            assert ddetail.locator('.store-fig img').first.evaluate('el => el.complete && el.naturalWidth > 0')
+            page.locator('#store-detail-close').click()
+            page.locator('#find').fill('')
+            page.locator('#builtin-list article', has_text='Calculator').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_contain_text('Cannot divide by zero')
+            bfig = ddetail.locator('.store-fig img').first
+            assert 'builtin-calc.jpg' in (bfig.get_attribute('src') or ''), bfig.get_attribute('src')
+            assert bfig.evaluate('el => el.complete && el.naturalWidth > 0')
+            ddetail.get_by_role('button', name='Open', exact=True).click()
+            expect(page.locator('.window h1')).to_contain_text('Calculator')
+            page.goto(site + 'os/desktop/desktop.html#store')
+            page.locator('#builtin-list article', has_text='Timer').get_by_role('button', name='Pin').click()
+            expect(page.locator('#builtin-list article', has_text='Timer').get_by_role('button', name='Unpin')).to_be_visible()
+            page.goto(site + 'os/desktop/desktop.html#home')
+            expect(page.locator('#pinned article', has_text='Timer')).to_be_visible()
+            page.goto(site + 'os/desktop/desktop.html#store')
+            page.locator('#find').fill('OS downloads')
+            page.locator('#official-list article', has_text='OS versions, packages and install choices').get_by_role('button', name='View listing').click()
+            expect(ddetail).to_contain_text('Universal ZIP')
+            dzip = ddetail.get_by_role('link', name='Download Universal ZIP (0.8)')
+            assert dzip.get_attribute('download') == 'ⓩTECHNOLOGIES-OS-0.8-universal.zip'
+            with page.expect_download() as dl:
+                dzip.click()
+            assert dl.value.suggested_filename == 'ⓩTECHNOLOGIES-OS-0.8-universal.zip', dl.value.suggested_filename
+            with zipfile.ZipFile(dl.value.path()) as z:
+                assert z.testzip() is None
+                names = z.namelist()
+                assert 'desktop/desktop.html' in names and 'workspace/apps/store.js' in names
+                assert any(n.endswith('.apk') for n in names)
+            page.locator('#store-detail-close').click()
+            page.locator('#find').fill('')
+            featured = page.locator('section.card.section', has_text='Real download files for the current OS')
+            with page.expect_download() as dl:
+                featured.get_by_role('link', name='Download Android APK (0.8)').click()
+            assert dl.value.suggested_filename == 'ztechnologies-os-0.8-android.apk', dl.value.suggested_filename
+            assert Path(dl.value.path()).read_bytes()[:2] == b'PK'
+            resp = ctx.request.get(site + 'os/releases/0.8/downloads/ztechnologies-os-0.8-desktop.zip')
+            assert resp.ok
+            with zipfile.ZipFile(io.BytesIO(resp.body())) as z:
+                assert z.testzip() is None
+                names = z.namelist()
+                for want in ['desktop/desktop.html', 'desktop/store-media/builtin-notes.jpg', 'workspace/apps/store.js', 'code/index.html', 'creators/index.html']:
+                    assert want in names, want
+            page.locator('#find').fill('zzzznope')
+            expect(page.locator('#filter-status')).to_contain_text('0 results')
+            page.locator('#find').fill('')
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+
         assert not errors, errors[:3]
         browser.close()
 print('store-downloads tests pass')

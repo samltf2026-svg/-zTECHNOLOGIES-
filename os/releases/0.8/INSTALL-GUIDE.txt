@@ -9,6 +9,8 @@ download below that matches your device, then follow its steps.
 
 1. UNIVERSAL ZIP — ztechnologies-os-0.8-universal.zip
    Best all-in-one download for a computer. It contains the web OS,
+   the desktop edition folder (desktop/desktop.html with its real Store),
+   a workspace folder so the desktop's links work from the unzipped package,
    the Android APK and AAB, this guide and the 0.7 ZIP. Unzip it and
    pick the right file for your device — the ZIP itself does not run.
    - Computer / browser: open web/index.html from the unzipped folder,
@@ -21,10 +23,10 @@ download below that matches your device, then follow its steps.
      the live website in Safari and use Share > Add to Home Screen
      (enable Open as Web App if shown).
 
-2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 9)
+2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 10)
    For Android 8 or newer with Android System WebView. Signed with the
-   same preview signing key as the earlier 0.8 APK, and build 9 is newer
-   than build 8, so it can install as an update over the older 0.8 APK —
+   same preview signing key as the earlier 0.8 APK, and build 10 is newer
+   than builds 8-9, so it can install as an update over earlier 0.8 APKs —
    uninstalling or a different signing key would break that, so keep
    this file safe if you later rebuild. Back up local data first; it is
    a preview and has not been tested on every physical phone. To install,
@@ -44,8 +46,14 @@ download below that matches your device, then follow its steps.
    your browser's Install/Add-to-Home-Screen option when offered.
 
 5. DESKTOP ZIP — ztechnologies-os-0.8-desktop.zip
-   The PC-style desktop edition on its own (desktop.html + README).
-   Open desktop.html in a browser. It is a preview desktop in the
+   The PC-style desktop package: the desktop edition (with its real Store
+   listings, logos, screenshots and working download buttons), the
+   workspace OS, ⓩcode Studio and the creators, so every in-OS page and
+   Store picture opens from the unzipped folder. Open
+   desktop/desktop.html in a browser. The big release files (Universal
+   ZIP, APK and AAB) are not inside this package — when opened from the
+   unzipped folder, its download buttons open the downloads on the
+   ⓩTECHNOLOGIES website. It is a preview desktop in the
    browser, not a replacement PC operating system.
 
 6. SINGLE-FILE HTML — ztechnologies-os-0.8-single-file.html

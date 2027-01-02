@@ -51,9 +51,9 @@ const official=[
  {slug:'games',title:'Games',cat:'Apps',desc:'Play Dot Dash and make games, inside the OS.',href:'games.html',icon:'icons/games.svg',shots:[['games','Games — play Dot Dash and start making your own']],
   about:'Try a quick browser game, then use ⓩcode or the ⓩAI builder to start making one of your own. Dot Dash: tap the moving dot as many times as you can before the timer runs out.',
   features:['Play Dot Dash in your browser','Start a game idea with ⓩAI Builder','Build on it in ⓩcode Studio']},
- {slug:'desktop',title:'Desktop and Store',cat:'Apps',desc:'PC-style desktop preview with its own built-in Store entries.',href:'../../desktop/desktop.html',icon:'icons/desktop.svg',shots:[['desktop','Desktop and Store — PC-style desktop preview with pinned apps']],
-  about:'The PC-style desktop edition of ⓩTECHNOLOGIES OS: open your apps, explore the web or find something new in its built-in Store, and pin favourites to the desktop. It runs in a browser — pinning does not install software on your device.',
-  features:['Desktop home with pinned apps','Built-in Store directory','Web directory and app launcher']},
+ {slug:'desktop',title:'Desktop and Store',cat:'Apps',desc:'PC-style desktop with the full Store: real listings, pictures and downloads.',href:'../../desktop/desktop.html',icon:'icons/desktop.svg',shots:[['desktop','Desktop and Store — PC-style desktop preview with pinned apps']],
+  about:'The PC-style desktop edition of ⓩTECHNOLOGIES OS: open your apps, explore the web or find something new in its Store — the same real listings, logos, screenshots and View listing details as the workspace Store, with working Open and OS download buttons — and pin favourites to the desktop. It runs in a browser — pinning does not install software on your device.',
+  features:['Desktop home with pinned apps','Full Store: official listings, PC Store, free alternatives and OS downloads','Web directory and app launcher']},
  {slug:'os-downloads',title:'OS downloads',cat:'Websites',desc:'OS versions, packages and install choices from the company website.',href:'../../../company/os/',icon:'../../install/icon-192.png',shots:[['os-downloads','OS downloads — versions, ZIP, APK and AAB packages']],
   about:'Every ⓩTECHNOLOGIES OS edition and package in one place: the web Workspace, ZIP downloads, the Android APK/AAB previews and earlier versions. No single file installs on every device — the Universal ZIP bundles the web OS plus APK/AAB and a per-device guide, and you pick the right file for your device. The install page lists every real download option.',
   features:['Workspace web edition (runs in a browser, can be added to your home screen where supported)','ZIP packages for computer and phone','Android APK (preview app) and AAB (for Google Play)','Earlier versions 0.1–0.7, honestly labelled as older'],
@@ -108,6 +108,7 @@ const alternatives=[
   about:'Free publishing from this device: Publish creates shareable bundles of apps, games, websites, OS builds and software made with ⓩcode, ⓩAI, or both — no store fee, account or payment, and nobody is paid out for publishing. Preview listings here in the Store; a public hosted listing needs owner backend and domain setup, which is not configured yet.',
   features:['Bundle creations made with ⓩcode, ⓩAI, or both','Download a shareable ZIP with a manifest','Listings preview here in the Store']},
 ];
+function releaseHref(file,href){if(location.hostname!=='appassets.androidplatform.net')return href;const real=file.includes('universal')?'ⓩTECHNOLOGIES-OS-0.8.zip':file;return 'https://samltf2026-svg.github.io/-zTECHNOLOGIES-/os/releases/0.8/'+encodeURIComponent(real)}
 function mimeFor(name){const ext=name.split('.').pop().toLowerCase();return {html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',svg:'image/svg+xml',md:'text/markdown',csv:'text/csv',txt:'text/plain',z:'text/plain',py:'text/x-python',java:'text/x-java',c:'text/x-c',h:'text/x-c',cpp:'text/x-cpp',hpp:'text/x-cpp',go:'text/x-go',rs:'text/rust'}[ext]||'text/plain'}
 function byteLength(text){return new TextEncoder().encode(text).length}
 function loadPublished(){const records=load('published',[]);return Array.isArray(records)?records.filter(r=>r&&typeof r.id==='string'&&typeof r.title==='string'&&Array.isArray(r.files)):[]}
@@ -146,7 +147,7 @@ function openDetail(item){
  }
  const row=el('div',undefined,'row');
  if(item.primary)row.append(item.primary());
- if(item.downloads)for(const [label,href,file] of item.downloads){const a=link(label,href,'button');a.download=file;row.append(a)}
+ if(item.downloads)for(const [label,href,file] of item.downloads){const a=link(label,releaseHref(file,href),'button');a.download=file;row.append(a)}
  if(item.extraLinks)for(const [label,href] of item.extraLinks){const a=link(label,href,'button');row.append(a)}
  if(row.children.length)body.append(row);
  if(item.sourceUrl){const p=el('p',undefined,'caption');const a=link('Official listing: '+(item.sourceLabel||item.sourceUrl),item.sourceUrl);a.target='_blank';a.rel='noopener noreferrer';p.append(a);body.append(p)}
@@ -154,7 +155,7 @@ function openDetail(item){
  const panel=$('store-detail');panel.hidden=false;panel.scrollIntoView({behavior:'smooth',block:'start'});
  const c=$('store-detail-close');if(c)c.focus({preventScroll:true});
 }
-function zItemMeta(o){o.metaLine=o.cat+' · ⓩTECHNOLOGIES OS · Free · Part of Workspace 0.8 on this site';o.primary=()=>openLink(o.title,o.href);return o}
+function zItemMeta(o){if(location.hostname==='appassets.androidplatform.net'&&o.href.includes('company/os'))o.href='https://samltf2026-svg.github.io/-zTECHNOLOGIES-/company/os/';o.metaLine=o.cat+' · ⓩTECHNOLOGIES OS · Free · Part of Workspace 0.8 on this site';o.primary=()=>openLink(o.title,o.href);return o}
 function pcItemMeta(o){o.external=true;o.metaLine=o.cat+' · By '+o.maker+' · Official download from the maker';o.primary=()=>externalLink(o.cta,o.href);return o}
 function altItemMeta(o){o.metaLine='Free alternative · Built into ⓩTECHNOLOGIES OS';o.primary=()=>openLink(o.title,o.href);return o}
 official.forEach(zItemMeta);pcStore.forEach(pcItemMeta);alternatives.forEach(altItemMeta);
@@ -173,7 +174,7 @@ function render(){
  const officialList=$('official-list');officialList.replaceChildren();let shownOfficial=0;
  for(const item of official){if(!matches(query,[item.title,item.cat,item.desc,item.about,(item.features||[]).join(' ')].join(' ')))continue;shownOfficial++;
   const actions=[openLink(item.title,item.href)];
-  if(item.downloads){const a=link('Download Universal ZIP',item.downloads[0][1],'button');a.download=item.downloads[0][2];actions.push(a)}
+  if(item.downloads){const a=link('Download Universal ZIP',releaseHref(item.downloads[0][2],item.downloads[0][1]),'button');a.download=item.downloads[0][2];actions.push(a)}
   officialList.append(listingCard(item.cat+' · Official · Free',item,actions,item.metaLine))}
  if(!shownOfficial)officialList.append(el('p','No official listings match that search.'));
  const pcList=$('pc-list');pcList.replaceChildren();let shownPc=0;
