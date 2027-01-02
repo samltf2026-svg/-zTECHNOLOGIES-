@@ -5,6 +5,7 @@
         <h1>What are you<br><span>making?</span></h1>
         <p>Choose an app or website, describe your idea, and make a starter preview that you can refine in ⓩcode.</p>
       </div>
+      <section class="panel" aria-labelledby="builder-chat-title"><div class="row"><h2 id="builder-chat-title" class="grow">Chat with ⓩAI builder</h2><button type="button" id="clear-builder-chat">Clear chat</button></div><p>Describe what you want in your own words — ⓩAI will plan it, build a preview, then change it when you ask (“make it blue”, “rename it to …”, “add a timer”).</p><div id="builder-chat-log" class="chat-log" aria-live="polite"></div><p id="builder-thinking" class="status" role="status" hidden></p><form id="builder-chat-form" class="chat-form"><label class="visually-hidden" for="builder-chat-input">Message ⓩAI builder</label><input id="builder-chat-input" type="text" maxlength="1200" placeholder="Make a habit tracker app called Daily Wins" autocomplete="off"><button class="primary" type="submit">Send</button></form></section>
       <section class="panel builder-grid" aria-label="AI idea builder demo">
         <div class="idea-form">
           <label for="project-type">What are you building?</label>
@@ -25,7 +26,7 @@
             <button class="button button-secondary" id="publish-button" type="button">Publish</button>
           </div>
           <p class="publish-status" id="publish-status" aria-live="polite"></p>
-          <p class="demo-disclaimer">This free prototype uses local templates, not an AI service. It can use readable page text as context, but does not send anything to a model.</p>
+          <p class="demo-disclaimer">ⓩAI runs a free on-device builder brain in your browser (no cloud AI service, no account) — it plans your idea, picks matching parts, and builds a working starter you can edit in ⓩcode. It can use readable page text as context, but does not send anything to a model.</p>
         </div>
         <div class="preview-panel">
           <div class="preview-toolbar">

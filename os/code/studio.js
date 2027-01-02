@@ -29,7 +29,7 @@ try{const old=JSON.parse(localStorage.getItem(store));if(old&&Array.isArray(old.
 const project=()=>list[current];
 function save(note='Saved on this browser.') {try{localStorage.setItem(store,JSON.stringify({list,current}));message(note);}catch{message('Browser storage is full or unavailable. Export ZIP to keep your changes.');}}
 function options(el,values,chosen){el.replaceChildren(...values.map(([value,label])=>new Option(label,value)));el.value=chosen;}
-function drawFiles(){const p=project(),names=Object.keys(p.files).sort((a,b)=>a.localeCompare(b));options($('files'),names.map(k=>[k,k]),p.file);$('source').value=p.files[p.file]||'';$('file-type').textContent=`${textExt(p.file)} · ${names.length} ${names.length===1?'file':'files'}`;const rename=$('rename-name');if(rename)rename.value=p.file;$('remove').disabled=names.length===1;$('duplicate-file').disabled=names.length>=maxFiles;const empty=!(p.files[p.file]||'');$('empty-file').disabled=empty;$('download-file').disabled=empty;}
+function drawFiles(){const p=project(),names=Object.keys(p.files).sort((a,b)=>a.localeCompare(b));options($('files'),names.map(k=>[k,k]),p.file);$('source').value=p.files[p.file]||'';$('file-type').textContent=`${textExt(p.file)} · ${names.length} ${names.length===1?'file':'files'}`;const rename=$('rename-name');if(rename)rename.value=p.file;$('remove').disabled=names.length===1;$('duplicate-file').disabled=names.length>=maxFiles;const empty=!(p.files[p.file]||'');$('empty-file').disabled=empty;$('download-file').disabled=empty;const ins=$('insert-source');if(ins){const cur=ins.value;options(ins,names.map(k=>[k,k]),names.includes(cur)?cur:p.file);}}
 function drawProjects(){options($('projects'),list.map((p,i)=>[i,p.name||'Untitled']),current);}
 function refresh(){drawProjects();$('name').value=project().name;drawFiles();$('mode').value=project().kind==='z'?'z':'web';stop();}
 $('projects').onchange=()=>{current=Number($('projects').value);refresh();save();};
@@ -103,4 +103,194 @@ function header(size,sig){const b=new Uint8Array(size);const d=new DataView(b.bu
 $('zip').onclick=()=>{const p=project(),local=[],central=[];let offset=0,total=0;const entries=Object.entries(p.files);
 for(const [name,source] of entries){const n=enc.encode(name),data=enc.encode(source),crc=crc32(data);const [a,w,l]=header(30,0x04034b50);w(4,20);w(6,0x800);w(12,33);l(14,crc);l(18,data.length);l(22,data.length);w(26,n.length);local.push(a,n,data);const [c,v,m]=header(46,0x02014b50);v(4,20);v(6,20);v(8,0x800);v(14,33);m(16,crc);m(20,data.length);m(24,data.length);v(28,n.length);m(42,offset);central.push(c,n);offset+=a.length+n.length+data.length;total+=c.length+n.length;}
 const [end,w,l]=header(22,0x06054b50);w(8,entries.length);w(10,entries.length);l(12,total);l(16,offset);const url=URL.createObjectURL(new Blob([...local,...central,end],{type:'application/zip'}));const a=document.createElement('a');a.href=url;a.download=(p.name.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'-')||'zcode-project')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);message('Exported a ZIP of all project files.');};
+/* ===== \u24e9code insert & edit tools (appended) =====
+   Insert files into the project, insert a file or snippet at the cursor,
+   Find/Replace in existing code, Undo, Tab inserts spaces, and open an
+   exported project ZIP to carry on editing it. */
+let undoState=null;
+function pushUndo(){
+  const src=$('source'); if(!src) return;
+  undoState={file:project().file,text:src.value};
+  const b=$('undo-edit'); if(b) b.disabled=false;
+}
+function clearUndo(){undoState=null;const b=$('undo-edit');if(b)b.disabled=true;}
+function insertAtCursor(text){
+  const src=$('source'), p=project();
+  pushUndo();
+  const start=src.selectionStart||0, end=src.selectionEnd||0;
+  const next=src.value.slice(0,start)+text+src.value.slice(end);
+  src.value=next; p.files[p.file]=next;
+  const pos=start+text.length;
+  src.focus(); src.setSelectionRange(pos,pos);
+  save();
+}
+const insertBtn=$('undo-edit');
+if(insertBtn) insertBtn.onclick=()=>{
+  if(!undoState) return;
+  const p=project();
+  p.files[undoState.file]=undoState.text; p.file=undoState.file;
+  clearUndo(); drawFiles(); save('Undo done \u2014 previous code restored.'); $('source').focus();
+};
+$('source').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();insertAtCursor('  ')}
+});
+const SNIPPETS={
+  html:'\u003cdiv class="card">\n  \u003ch2>Heading\u003c/h2>\n  \u003cp>Text here.\u003c/p>\n\u003c/div>',
+  js:"document.querySelector('button')?.addEventListener('click', () => {\n  console.log('Hello from \u24e9code');\n});",
+  css:'.card {\n  padding: 1rem;\n  border-radius: .5rem;\n}',
+  z:'# Say hello\nPRINT "Hello from \u24e9code!"'
+};
+for(const key of Object.keys(SNIPPETS)){
+  const btn=$('snippet-'+key);
+  if(btn) btn.onclick=()=>{insertAtCursor(SNIPPETS[key]);message('Inserted '+key.toUpperCase()+' snippet at the cursor in '+project().file+'. Use Undo edit to remove it.')};
+}
+$('insert-file').onclick=()=>{
+  const p=project(), name=$('insert-source').value||p.file;
+  const text=p.files[name]||'';
+  if(!text){message('That file is empty \u2014 nothing to insert.');return}
+  insertAtCursor(text);
+  message('Inserted '+name+' at the cursor in '+p.file+'.');
+};
+$('insert-into-code').onchange=async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  if(file.size>limit){message('That file is too big to insert here (200,000 characters max).');return}
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(text.includes('\0')){message('That file does not look like text, so I did not insert it.');return}
+    insertAtCursor(text); message('Inserted '+file.name+' at the cursor in '+project().file+'.');
+  }catch{message('Could not read that file as text.')}
+};
+async function insertFilesIntoProject(fileList){
+  const p=project(), f=[...fileList];
+  let added=0, skipped=0, first='';
+  for(const file of f){
+    if(Object.keys(p.files).length>=maxFiles){skipped++;continue}
+    let name=String(file.name||'file.txt').split(/[\\/]/).pop();
+    if(has(p.files,name)) name=uniqueCopyName(p,name);
+    if(!validPath(name)||file.size>limit){skipped++;continue}
+    try{
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(text.includes('\0')){skipped++;continue}
+      p.files[name]=text; if(!first) first=name; added++;
+    }catch{skipped++}
+  }
+  if(added){p.file=first;drawFiles();}
+  save('Inserted '+added+' file'+(added===1?'':'s')+' into the project'+(skipped?'; skipped '+skipped:'')+'.');
+  if(added) $('source').focus();
+}
+$('insert-files').onchange=e=>{const files=[...e.target.files];e.target.value='';insertFilesIntoProject(files)};
+function findRange(from){
+  const src=$('source'), needle=$('find-text').value;
+  if(!needle) return null;
+  const sensitive=$('find-case').checked;
+  const hay=sensitive?src.value:src.value.toLowerCase();
+  const n=sensitive?needle:needle.toLowerCase();
+  let idx=hay.indexOf(n,from);
+  if(idx===-1) idx=hay.indexOf(n,0);
+  if(idx===-1) return null;
+  return {start:idx,end:idx+needle.length};
+}
+function lineOf(pos){return $('source').value.slice(0,pos).split('\n').length}
+function findStatus(text){const el=$('find-status');if(el)el.textContent=text;}
+$('find-next').onclick=()=>{
+  const src=$('source');
+  if(!$('find-text').value){findStatus('Type something to find first.');return}
+  const r=findRange(src.selectionEnd||0);
+  if(!r){findStatus('Not found: '+$('find-text').value);return}
+  src.focus(); src.setSelectionRange(r.start,r.end);
+  findStatus('Found "'+$('find-text').value+'" at line '+lineOf(r.start)+'.');
+};
+function replaceSelection(text){
+  const src=$('source');
+  pushUndo();
+  const s=src.selectionStart||0, e=src.selectionEnd||0;
+  src.value=src.value.slice(0,s)+text+src.value.slice(e);
+  project().files[project().file]=src.value;
+  const pos=s+text.length;
+  src.focus(); src.setSelectionRange(pos,pos);
+  save();
+}
+$('replace-one').onclick=()=>{
+  const src=$('source'), needle=$('find-text').value;
+  if(!needle){findStatus('Type something to find first.');return}
+  const sensitive=$('find-case').checked;
+  const selected=src.value.slice(src.selectionStart||0,src.selectionEnd||0);
+  const matches=sensitive?selected===needle:selected.toLowerCase()===needle.toLowerCase();
+  if(matches){
+    replaceSelection($('replace-text').value);
+    findStatus('Replaced one occurrence. Undo edit brings it back.');
+    return;
+  }
+  const r=findRange(src.selectionEnd||0);
+  if(!r){findStatus('Not found: '+needle);return}
+  src.focus(); src.setSelectionRange(r.start,r.end);
+  findStatus('Found at line '+lineOf(r.start)+' \u2014 press Replace again to swap it.');
+};
+$('replace-all').onclick=()=>{
+  const needle=$('find-text').value;
+  if(!needle){findStatus('Type something to find first.');return}
+  const src=$('source'), sensitive=$('find-case').checked;
+  const hay=sensitive?src.value:src.value.toLowerCase();
+  const n=sensitive?needle:needle.toLowerCase();
+  let idx=hay.indexOf(n,0);
+  if(idx===-1){findStatus('Not found: '+needle);return}
+  pushUndo();
+  let count=0, out='', pos=0;
+  while(idx!==-1){
+    out+=src.value.slice(pos,idx)+$('replace-text').value;
+    count++; pos=idx+needle.length;
+    idx=hay.indexOf(n,pos);
+  }
+  out+=src.value.slice(pos);
+  src.value=out; project().files[project().file]=out;
+  src.focus();
+  save('Replaced '+count+' occurrence'+(count===1?'':'s')+'.');
+  findStatus('Replaced '+count+' occurrence'+(count===1?'':'s')+' of "'+needle+'".');
+};
+async function inflateRaw(bytes){
+  try{
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }catch{return null}
+}
+async function importZip(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const view=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  const filesObj=Object.create(null);
+  let skipped=0, off=0;
+  while(buf.length>=off+30){
+    if(view.getUint32(off,true)!==0x04034b50) break;
+    const method=view.getUint16(off+8,true);
+    const compSize=view.getUint32(off+18,true);
+    const nameLen=view.getUint16(off+26,true);
+    const extraLen=view.getUint16(off+28,true);
+    const nameStart=off+30, nameEnd=nameStart+nameLen;
+    const dataStart=nameEnd+extraLen, dataEnd=dataStart+compSize;
+    if(dataEnd>buf.length){skipped++;break}
+    const name=new TextDecoder().decode(buf.subarray(nameStart,nameEnd));
+    const raw=buf.subarray(dataStart,dataEnd);
+    off=dataEnd;
+    const clean=name.replace(/^\.\//,'');
+    if(!clean||clean.endsWith('/')||clean.startsWith('/')||clean.split('/').includes('..')){skipped++;continue}
+    let data=null;
+    if(method===0) data=raw;
+    else if(method===8) data=await inflateRaw(raw);
+    if(!data){skipped++;continue}
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(data)}catch{skipped++;continue}
+    if(text.includes('\0')||text.length>limit||!validPath(clean)){skipped++;continue}
+    if(Object.keys(filesObj).length>=maxFiles){skipped++;continue}
+    filesObj[clean]=text;
+  }
+  const names=Object.keys(filesObj);
+  if(!names.length){message('No readable text files found in that ZIP.');return}
+  const entry=has(filesObj,'index.html')?'index.html':names[0];
+  const base=String(file.name||'project').replace(/\.zip$/i,'').replace(/[-_]+/g,' ').trim()||'Imported project';
+  const p={kind:/\.z$/i.test(entry)?'z':'web',name:base,file:entry,files:filesObj};
+  if(addProject(p)) message('Opened '+file.name+' as a project with '+names.length+' file'+(names.length===1?'':'s')+(skipped?'; skipped '+skipped:'')+'. Edit any file, then Export ZIP to save your version.');
+}
+$('import-zip').onchange=e=>{
+  const file=e.target.files[0]; e.target.value='';
+  if(file) importZip(file).catch(()=>message('Could not open that ZIP.'));
+};
 refresh();
