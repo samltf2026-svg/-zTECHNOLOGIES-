@@ -23,15 +23,38 @@ download below that matches your device, then follow its steps.
      the live website in Safari and use Share > Add to Home Screen
      (enable Open as Web App if shown).
 
-2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 13)
-   For Android 8 or newer with Android System WebView. Signed with the
-   same preview signing key as the earlier 0.8 APK, and build 13 is newer
-   than builds 8-11, so it can install as an update over earlier 0.8 APKs —
-   uninstalling or a different signing key would break that, so keep
-   this file safe if you later rebuild. Back up local data first; it is
-   a preview and has not been tested on every physical phone. To install,
-   open the APK on the phone and allow install from this source if Android
+2. ANDROID APK — ztechnologies-os-0.8-android.apk (version 0.8, build 14)
+   For Android 7 or newer (Android 7.0 / API 24 and up, including current
+   Android versions) with Android System WebView. Signed with the same
+   preview signing key (certificate SHA-256
+   5601595b56544ef7df426f8475d17296233fcd98ffb512920b641a7ef115d497) as
+   the 0.7 and earlier 0.8 APKs, and build 14 is newer than builds 7-13,
+   so it can install as an update over the 0.7 APK and earlier 0.8 APKs.
+   It has NO native libraries, so it is not tied to one phone chip type,
+   and it is page-aligned for both 4 KB- and 16 KB-page Android devices.
+   SHA-256 of the APK file:
+   c9736973ab34be0016e786f3dab495351f98157b197f62d8259484ea32aebcf4
+   (file size 3,877,056 bytes; the ⓩ-named copy in this folder is the
+   identical file).
+   To install: download it in Chrome (not inside another app's browser),
+   then open it and allow install from Chrome/the browser if Android
    asks. Everything runs on-device; there is no sign-in.
+   If Android says "App not installed":
+   a) If the older 0.6 app is still installed, uninstall it first and
+      then install this APK. The 0.6 APK was signed with a different
+      key, and Android will refuse any update signed with a different
+      key over it — that shows up as "App not installed". (0.7 and all
+      0.8 builds share this APK's key, so they update in place.)
+   b) Delete any older/partial download with the same name and download
+      build 14 again in Chrome; check the size matches the SHA-256 note
+      above in spirit (about 3.7 MB, not a few KB).
+   c) On Samsung phones, Auto Blocker can block installs from outside
+      the Galaxy Store/Play Store. If it blocks this file, temporarily
+      turn Auto Blocker off (Settings > Security and privacy >
+      Auto Blocker), install, then you may turn it back on.
+   d) Make sure Android System WebView is installed and up to date in
+      the Play Store — the app needs it to show the OS (a missing/outdated
+      WebView stops the app opening, it does not stop the install).
 
 3. ANDROID AAB — ztechnologies-os-0.8-android.aab
    For publishing to Google Play only. It is unsigned, cannot be

@@ -265,6 +265,8 @@ def build_universal():
         put(f"desktop/store-media/{p.name}", p)
     put(f"android/{APK_NAME}", REL08/APK_NAME)
     put(f"android/{AAB_NAME}", REL08/AAB_NAME)
+    put("android/ztechnologies-os-0.8-android.apk", REL08/"ztechnologies-os-0.8-android.apk")
+    put("android/ztechnologies-os-0.8-android.aab", REL08/"ztechnologies-os-0.8-android.aab")
     # write: kept entries first (original order), then refreshed/new
     out_entries = []
     for name in order:

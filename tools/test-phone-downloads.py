@@ -37,7 +37,7 @@ for css in ['os/workspace/style.css', 'os/workspace/apps/tools.css', 'os/workspa
     assert 'backdrop-filter' not in s, css
 
 install_html = (root / 'os/install/index.html').read_text(encoding='utf-8')
-for needle in ['%E2%93%A9TECHNOLOGIES-OS-0.8.zip', '%E2%93%A9TECHNOLOGIES-OS-0.8-android.apk',
+for needle in ['%E2%93%A9TECHNOLOGIES-OS-0.8.zip', 'ztechnologies-os-0.8-android.apk',  # ASCII-named identical APK copy (build 14): phone-safe filename
                'Save to Files', 'Install unknown apps', 'Downloading on a phone']:
     assert needle in install_html, needle
 assert 'Phone download help' in (root / 'os/workspace/index.html').read_text(encoding='utf-8')
@@ -64,9 +64,9 @@ with sync_playwright() as p:
         assert dl.value.suggested_filename == 'ztechnologies-os-0.8-universal.zip', dl.value.suggested_filename
 
         # Plain direct APK link (no download attribute) really downloads too.
-        apk_link = page.get_by_role('link', name='Android APK file (0.8)')
+        apk_link = page.get_by_role('link', name='Android APK file (0.8, build 14)')
         assert apk_link.get_attribute('download') is None
-        assert '%E2%93%A9TECHNOLOGIES-OS-0.8-android.apk' in (apk_link.get_attribute('href') or '')
+        assert 'ztechnologies-os-0.8-android.apk' in (apk_link.get_attribute('href') or '')
         with page.expect_download() as dl:
             apk_link.click()
         assert dl.value.suggested_filename.endswith('.apk'), dl.value.suggested_filename

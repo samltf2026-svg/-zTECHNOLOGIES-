@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ztechnologies.os.workspace" android:versionCode="13" android:versionName="0.8">
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.ztechnologies.os.workspace" android:versionCode="14" android:versionName="0.8">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="ⓩTECHNOLOGIES OS 0.8" android:icon="@drawable/icon" android:theme="@style/AppTheme" android:usesCleartextTraffic="false" android:allowBackup="false" android:supportsRtl="true">
         <activity android:name="app.ztechnologies.os.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
